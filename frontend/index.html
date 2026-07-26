@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AISE OS Security Console</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- 정의서 MD 렌더링 + 플레이북 코드 하이라이트 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+window.tailwind = window.tailwind || {};   // CDN 로드 지연/차단 시에도 config 대입이 throw 하지 않도록 방어
+tailwind.config = { theme: { extend: {
+  colors: {
+    aolda: { primary:'#3D7EBB', deep:'#2B5C8F', sky:'#7FB4DF', mist:'#D6E7F5' },
+    base:'#F6F8FA', card:'#FFFFFF', border:'#E4EAF1',
+    txt:{ primary:'#1E2B3C', secondary:'#64748B' },
+    status:{ good:'#27A567', goodBg:'#E6F6EE', vuln:'#E5484D', vulnBg:'#FDEBEC',
+             unknown:'#E8A13C', unknownBg:'#FCF3E3', pending:'#98A2B3', pendingBg:'#F1F3F6' },
+    terminal:'#0F1720'
+  },
+  fontFamily:{ sans:['"Noto Sans KR"','sans-serif'], mono:['"JetBrains Mono"','monospace'] },
+  boxShadow:{ aolda:'0 1px 3px rgba(30,43,60,0.06)' }
+}}}
+</script>
+<style>
+body{font-family:'Noto Sans KR',sans-serif;background:#F6F8FA;color:#1E2B3C;}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#C4CDD8;border-radius:3px}
+.drawer-ov{transition:opacity .3s;opacity:0;pointer-events:none}.drawer-ov.open{opacity:1;pointer-events:auto}
+.drawer-pn{transition:transform .3s;transform:translateX(100%)}.drawer-pn.open{transform:translateX(0)}
+.modal-ov{transition:opacity .2s;opacity:0;pointer-events:none}.modal-ov.open{opacity:1;pointer-events:auto}
+.donut{width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--c,#3D7EBB) var(--p,0%),#E4EAF1 0);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .6s}
+.donut-in{width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1E2B3C}
+.blink{animation:bl 1s linear infinite}@keyframes bl{50%{opacity:0}}
+/* 정의서 MD 렌더링 (em 기반 → 뷰어 확대축소 지원) */
+.md-body{color:#1E2B3C;font-size:1em;line-height:1.7;padding:24px;max-width:100%}
+.md-body h1{font-size:1.55em;font-weight:700;color:#2B5C8F;margin:.8em 0 .5em;padding-bottom:.3em;border-bottom:2px solid #E4EAF1}
+.md-body h2{font-size:1.28em;font-weight:700;color:#2B5C8F;margin:1em 0 .4em}
+.md-body h3{font-size:1.08em;font-weight:700;color:#1E2B3C;margin:.9em 0 .3em}
+.md-body p{margin:.5em 0}
+.md-body ul,.md-body ol{margin:.5em 0 .5em 1.3em;list-style:disc}
+.md-body ol{list-style:decimal}
+.md-body li{margin:.2em 0}
+.md-body a{color:#3D7EBB;text-decoration:underline}
+.md-body code{background:#EEF2F6;color:#B4245B;padding:1px 6px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.86em;word-break:break-all}
+.md-body pre{background:#0F1720;color:#E2E8F0;padding:.8em 1em;border-radius:8px;overflow-x:auto;margin:.7em 0}
+.md-body pre code{background:none;color:inherit;padding:0;word-break:normal}
+.md-body blockquote{border-left:3px solid #3D7EBB;background:#F6F8FA;padding:.5em 1em;margin:.7em 0;color:#475569;border-radius:0 6px 6px 0}
+.md-body table{border-collapse:collapse;width:max-content;max-width:100%;margin:.8em 0;font-size:.9em;table-layout:auto}
+.md-body th,.md-body td{border:1px solid #E4EAF1;padding:.5em .7em;text-align:left;vertical-align:top;word-break:break-word}
+.md-body th{background:#F6F8FA;color:#2B5C8F;font-weight:700;white-space:nowrap}
+.md-body tr:nth-child(even) td{background:#FAFBFC}
+.md-body hr{border:none;border-top:1px solid #E4EAF1;margin:1em 0}
+/* 플레이북 코드뷰 (라인 넘버) — 글자색 명시(다크 배경) */
+.code-view{display:flex;background:#0F1720;color:#E2E8F0;min-height:100%;font-family:'JetBrains Mono',monospace;font-size:.9em;line-height:1.55;width:max-content;min-width:100%}
+.code-gutter{flex:none;text-align:right;padding:14px 10px;color:#5B6472;background:#0B1220;user-select:none;border-right:1px solid #1F2937;white-space:pre}
+.code-view pre{margin:0;padding:14px 16px;color:#E2E8F0;white-space:pre;overflow:visible}
+.code-view code{background:none!important;padding:0;color:inherit}
+/* ===== 커스텀 색상 유틸 폴백 =====
+   Tailwind CDN(cdn.tailwindcss.com)이 동적으로 innerHTML 주입된 커스텀 색상 클래스를
+   생성하지 못하는 브라우저에서도 글씨/배경 색이 항상 보이도록 보장한다.
+   (Tailwind 가 정상 생성하면 동일 색이므로 충돌 없음) */
+.text-txt-primary{color:#1E2B3C}
+.text-txt-secondary{color:#64748B}
+.text-aolda-primary{color:#3D7EBB}
+.text-aolda-deep{color:#2B5C8F}
+.text-aolda-sky{color:#7FB4DF}
+.text-status-good{color:#27A567}
+.text-status-vuln{color:#E5484D}
+.text-status-unknown{color:#E8A13C}
+.text-status-pending{color:#98A2B3}
+.text-white{color:#FFFFFF}
+.bg-base{background-color:#F6F8FA}
+.bg-card{background-color:#FFFFFF}
+.bg-terminal{background-color:#0F1720}
+.bg-aolda-primary{background-color:#3D7EBB}
+.bg-aolda-deep{background-color:#2B5C8F}
+.bg-aolda-mist{background-color:#D6E7F5}
+.bg-status-good{background-color:#27A567}
+.bg-status-vuln{background-color:#E5484D}
+.bg-status-unknown{background-color:#E8A13C}
+.bg-status-goodBg{background-color:#E6F6EE}
+.bg-status-vulnBg{background-color:#FDEBEC}
+.bg-status-unknownBg{background-color:#FCF3E3}
+.bg-status-pendingBg{background-color:#F1F3F6}
+.text-status-goodBg{color:#E6F6EE}
+/* 스크롤을 내려도 표의 열 머리글이 항상 보이도록 고정 */
+thead.sticky-head th{position:sticky;top:0;z-index:20;background:#F6F8FA;box-shadow:inset 0 -1px 0 #E4EAF1}
+.tbl-scroll{overflow:auto;max-height:calc(100vh - 210px)}
+.border-border{border-color:#E4EAF1}
+.border-aolda-primary{border-color:#3D7EBB}
+/* 실행 콘솔 제목·구분점 등 색 미지정 텍스트가 흰색으로 보이지 않도록 기본 진한색 보장 */
+#console-title,#drawer,#mon-body,#doc-body,.modal-ov,#notif-list,#history-tbody,#items-tbody{color:#1E2B3C}
+/* 드로어·모달 '헤더 제목(h2/h3)'을 직접 진한색 지정(상속이 안 먹는 브라우저 대비) */
+.modal-ov h2,.modal-ov h3,#drawer h2,#drawer h3,#node-ov h2,#mon-ov h2,#doc-ov h2,#pwgate-ov h2,#cf-ov h2,#pm-ov h2,#adminpw-ov h2,#confirm-ov h2,#scope-ov h2{color:#1E2B3C}
+</style>
+</head>
+<body class="h-screen w-screen flex overflow-hidden">
+
+<!-- Sidebar -->
+<aside class="w-[240px] bg-card border-r border-border flex flex-col justify-between shrink-0 z-20">
+  <div>
+    <div class="h-[56px] flex items-center px-6 border-b border-border">
+      <div class="flex items-center gap-2 text-aolda-primary font-bold text-xl tracking-tight">
+        <i class="fa-solid fa-shield-halved text-aolda-deep"></i> Aolda
+        <span class="text-xs font-medium text-txt-secondary bg-base px-2 py-0.5 rounded border border-border">AISE</span>
+      </div>
+    </div>
+    <nav class="p-3 space-y-1" id="nav">
+      <button data-view="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold relative"><i class="fa-solid fa-house w-5 text-center"></i> 대시보드</button>
+      <button data-view="items" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium relative"><i class="fa-solid fa-list-check w-5 text-center"></i> 보안 항목</button>
+      <button data-view="console" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium relative"><i class="fa-solid fa-terminal w-5 text-center"></i> 실행 콘솔</button>
+      <button data-view="history" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium relative"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i> 실행 이력</button>
+      <button data-view="nodes" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium relative"><i class="fa-solid fa-server w-5 text-center"></i> 노드 관리</button>
+      <button data-view="policy" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium relative"><i class="fa-solid fa-file-shield w-5 text-center"></i> 정책 관리</button>
+    </nav>
+  </div>
+  <div class="p-4 border-t border-border text-xs text-txt-secondary">
+    <div class="flex items-center gap-2 mb-1"><span class="w-2 h-2 rounded-full bg-status-good"></span> 시스템 정상</div>
+    <div id="last-check">마지막 점검: -</div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="flex-1 flex flex-col min-w-0">
+  <!-- Topbar -->
+  <div class="h-[56px] bg-card border-b border-border flex items-center justify-between px-6 shrink-0 z-30 relative">
+    <!-- 노드 스위처 -->
+    <div class="relative">
+      <button onclick="toggleNodeSwitch(event)" class="flex items-center gap-2 text-sm hover:bg-base px-3 py-1.5 rounded-lg transition-colors border border-transparent hover:border-border">
+        <i class="fa-solid fa-server text-aolda-primary"></i>
+        <span class="font-semibold" id="tb-node-name">노드 선택</span>
+        <span class="text-txt-secondary font-mono text-xs" id="tb-node-host">-</span>
+        <span class="text-txt-secondary text-xs" id="tb-node-os"></span>
+        <i class="fa-solid fa-chevron-down text-[10px] text-txt-secondary"></i>
+      </button>
+      <div id="node-switch" class="hidden absolute left-0 top-11 w-[360px] bg-card border border-border rounded-xl shadow-2xl z-40 overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-border bg-base text-xs font-bold text-txt-secondary">대상 노드 선택 <span class="font-normal">(저장된 노드로 전환)</span></div>
+        <div class="max-h-[420px] overflow-y-auto" id="node-switch-list"></div>
+        <div class="px-4 py-2 border-t border-border bg-base"><button onclick="navigate('nodes');closeMenus()" class="text-xs text-aolda-primary font-medium hover:underline"><i class="fa-solid fa-plus"></i> 노드 관리로 이동</button></div>
+      </div>
+    </div>
+    <!-- 알림 + 계정 -->
+    <div class="flex items-center gap-3 relative">
+      <button onclick="toggleNotif(event)" class="relative w-9 h-9 rounded-full bg-base border border-border flex items-center justify-center text-txt-secondary hover:bg-aolda-mist hover:text-aolda-deep transition-colors">
+        <i class="fa-regular fa-bell text-sm"></i>
+        <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-status-vuln text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+      </button>
+      <div id="notif-pop" class="hidden absolute right-0 top-12 w-[380px] bg-card border border-border rounded-xl shadow-2xl z-40 overflow-hidden">
+        <div class="px-4 py-3 border-b border-border bg-base flex items-center justify-between">
+          <span class="font-bold text-sm text-txt-primary">알림 <span id="notif-node" class="font-normal text-xs text-txt-secondary"></span></span>
+          <div class="flex items-center gap-3">
+            <button onclick="markAllRead()" class="text-xs text-aolda-primary hover:underline">모두 읽음</button>
+            <button onclick="clearAllNotifs()" class="text-xs text-status-vuln hover:underline">모두 삭제</button>
+          </div>
+        </div>
+        <div id="notif-list" class="max-h-[440px] overflow-y-auto divide-y divide-border"></div>
+      </div>
+      <button onclick="toggleAccount(event)" class="w-9 h-9 rounded-full bg-aolda-mist border border-border flex items-center justify-center text-aolda-deep hover:bg-aolda-sky/40 transition-colors">
+        <i class="fa-solid fa-user text-sm"></i>
+      </button>
+      <div id="account-pop" class="hidden absolute right-0 top-12 w-[300px] bg-card border border-border rounded-xl shadow-2xl z-40 overflow-hidden">
+        <div class="p-4 bg-gradient-to-br from-aolda-primary to-aolda-deep text-white">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-user text-lg"></i></div>
+            <div><div class="font-bold text-base" id="acc-name">-</div><div class="text-xs opacity-90" id="acc-role">-</div></div>
+          </div>
+        </div>
+        <div class="p-4 text-sm space-y-2" id="acc-body"></div>
+        <div class="px-4 py-3 border-t border-border bg-base flex gap-2">
+          <button class="flex-1 text-xs bg-white border border-border rounded-lg py-2 text-txt-secondary hover:bg-base" onclick="closeMenus()">닫기</button>
+          <button class="flex-1 text-xs bg-aolda-primary text-white rounded-lg py-2 opacity-60 cursor-not-allowed" title="추후 SSO/계정 연동">로그아웃</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="view-dashboard" class="view flex-1 overflow-auto p-6">
+    <div class="max-w-[1280px] mx-auto space-y-4">
+      <div class="grid grid-cols-4 gap-4">
+        <div onclick="openMonitoring()" class="bg-card rounded-[12px] p-5 shadow-aolda border border-border flex items-center justify-between cursor-pointer hover:shadow-md hover:border-aolda-primary transition">
+          <div><h3 class="text-sm font-bold text-txt-primary mb-1">전체 준수율</h3>
+            <div class="text-xs text-txt-secondary mt-3" id="kpi-comp-text">- / - 항목</div>
+            <div class="text-xs text-aolda-primary mt-2 font-medium">상세 모니터링 <i class="fa-solid fa-chart-line"></i></div></div>
+          <div class="donut" id="kpi-donut"><div class="donut-in" id="kpi-comp-pct">-</div></div>
+        </div>
+        <div onclick="goItems('fail')" class="bg-status-vulnBg rounded-[12px] p-5 shadow-aolda border border-[#FAD4D5] cursor-pointer hover:shadow-md transition relative overflow-hidden">
+          <div class="absolute right-[-10px] top-[-10px] text-status-vuln opacity-10 text-6xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h3 class="text-sm font-semibold text-status-vuln mb-2">취약 항목</h3>
+          <div class="text-3xl font-bold text-status-vuln flex items-baseline gap-2"><span id="kpi-fail">-</span><span class="text-sm">건</span></div>
+          <div class="text-xs text-status-vuln mt-3 font-medium">클릭하여 목록 필터 <i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div onclick="goItems('unknown')" class="bg-card rounded-[12px] p-5 shadow-aolda border border-border cursor-pointer hover:shadow-md transition">
+          <h3 class="text-sm font-bold text-txt-primary mb-2">진단 불가</h3>
+          <div class="text-3xl font-bold text-status-unknown flex items-baseline gap-2"><span id="kpi-unknown">-</span><span class="text-sm text-txt-secondary">건</span></div>
+        </div>
+        <div class="bg-card rounded-[12px] p-5 shadow-aolda border border-border flex flex-col justify-between">
+          <div><h3 class="text-sm font-bold text-txt-primary mb-1">점검 / 조치</h3>
+            <div class="text-xs text-txt-secondary" id="kpi-checked">점검 완료 - / 33</div></div>
+          <div class="flex gap-2 mt-2">
+            <button onclick="openScope('audit')" class="flex-1 bg-aolda-primary hover:bg-aolda-deep text-white text-xs font-medium py-2 rounded-[8px] transition flex items-center justify-center gap-1"><i class="fa-solid fa-magnifying-glass"></i> 점검</button>
+            <button onclick="openScope('remediation')" class="flex-1 bg-status-vuln hover:bg-[#C93B40] text-white text-xs font-medium py-2 rounded-[8px] transition flex items-center justify-center gap-1"><i class="fa-solid fa-wrench"></i> 조치</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 영역별(도메인) 현황 — 전체 폭, 3열 -->
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border p-5">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <h2 class="text-base font-bold text-txt-primary flex items-center gap-2"><i class="fa-solid fa-layer-group text-aolda-primary"></i> 영역별(도메인) 현황</h2>
+          <div class="flex flex-wrap gap-3 text-[11px] text-txt-secondary">
+            <span><i class="fa-solid fa-square text-status-good"></i> 양호</span>
+            <span><i class="fa-solid fa-square text-status-vuln"></i> 취약</span>
+            <span><i class="fa-solid fa-square text-status-unknown"></i> 진단불가</span>
+            <span><i class="fa-solid fa-square text-status-pending"></i> 미점검</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-x-8 gap-y-4" id="gauges"></div>
+      </div>
+
+      <!-- 주요 취약 항목 + 최근 활동 -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="col-span-2 bg-card rounded-[12px] shadow-aolda border border-border flex flex-col" style="height:440px">
+          <div class="p-4 border-b border-border flex justify-between items-center bg-base rounded-t-[12px]">
+            <h2 class="text-base font-bold text-txt-primary flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-status-vuln"></i> 주요 취약 항목</h2>
+            <span class="text-xs text-txt-secondary">행 클릭 시 상세</span>
+          </div>
+          <div class="overflow-auto flex-1">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="sticky-head bg-base text-txt-secondary font-medium border-b border-border"><tr>
+                <th class="px-4 py-3">코드</th><th class="px-4 py-3">점검 항목</th><th class="px-4 py-3">영역</th><th class="px-4 py-3 text-center">상태</th></tr></thead>
+              <tbody class="divide-y divide-border" id="vuln-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-span-1 bg-card rounded-[12px] shadow-aolda border border-border flex flex-col" style="height:440px">
+          <div class="p-4 border-b border-border bg-base rounded-t-[12px] shrink-0"><h2 class="text-base font-bold text-txt-primary flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-txt-secondary"></i> 최근 활동</h2></div>
+          <div class="p-4 overflow-y-auto flex-1" id="activity"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ITEMS ===== -->
+  <div id="view-items" class="view flex-1 flex-col min-w-0 min-h-0 hidden h-full">
+    <div class="bg-card border-b border-border p-4 shrink-0 shadow-sm">
+      <div class="max-w-[1280px] mx-auto flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap" id="cat-filters"></div>
+        <div class="flex items-center gap-2 flex-wrap" id="status-filters"></div>
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 overflow-hidden p-6 bg-base">
+      <div class="max-w-[1280px] mx-auto bg-card rounded-[12px] shadow-aolda border border-border tbl-scroll" style="max-height:calc(100vh - 190px)">
+        <table class="w-full text-left text-sm whitespace-nowrap">
+          <thead class="sticky-head bg-base text-txt-secondary font-medium border-b border-border"><tr>
+            <th class="px-4 py-3">코드</th><th class="px-4 py-3">보안 점검 항목</th><th class="px-4 py-3">영역</th>
+            <th class="px-4 py-3">조치</th><th class="px-4 py-3 text-center">상태</th></tr></thead>
+          <tbody class="divide-y divide-border" id="items-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONSOLE ===== -->
+  <div id="view-console" class="view flex-1 flex-col min-w-0 min-h-0 hidden h-full bg-base p-6">
+    <div class="max-w-[1280px] w-full mx-auto flex-1 min-h-0 flex flex-col bg-card rounded-[12px] shadow-aolda border border-border overflow-hidden">
+      <div class="p-4 border-b border-border bg-base flex justify-between items-center shrink-0">
+        <div><h2 class="text-base font-bold flex items-center gap-2" id="console-title">실행 콘솔</h2>
+          <div class="text-xs text-txt-secondary mt-1 font-mono break-all" id="console-cmd">대기 중...</div></div>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="console-stop" onclick="stopRun()" class="hidden items-center gap-1.5 text-xs font-bold text-white px-3 py-1.5 rounded-lg" style="background:#E5484D"><i class="fa-solid fa-stop"></i> 실행 중지</button>
+          <div class="flex items-center gap-2 text-sm font-medium" id="console-status"><span class="text-txt-secondary">준비</span></div>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0 bg-terminal text-[#E2E8F0] font-mono text-xs p-5 overflow-y-auto whitespace-pre-wrap break-words" id="terminal"><div class="text-[#94A3B8]">점검/조치 버튼을 눌러 실행하세요.</div></div>
+      <div id="console-report" class="p-4 border-t border-border bg-base shrink-0 hidden">
+        <div id="console-report-wrap" class="flex gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY ===== -->
+  <div id="view-history" class="view flex-1 flex-col min-w-0 hidden p-6 overflow-auto">
+    <div class="max-w-[1280px] mx-auto w-full">
+      <h2 class="text-xl font-bold mb-4">실행 이력</h2>
+      <!-- 필터: 유형 · 노드 · 시각(부터~까지, 분 단위) -->
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border p-3 mb-3 flex flex-wrap items-end gap-3">
+        <div><label class="block text-[11px] text-txt-secondary mb-1">유형</label>
+          <select id="hf-type" onchange="renderHistory()" class="border border-border rounded-lg px-2 py-1.5 bg-base text-sm">
+            <option value="">전체</option><option value="audit">점검</option><option value="remediation">조치</option></select></div>
+        <div><label class="block text-[11px] text-txt-secondary mb-1">노드</label>
+          <select id="hf-node" onchange="renderHistory()" class="border border-border rounded-lg px-2 py-1.5 bg-base text-sm"><option value="">전체</option></select></div>
+        <div><label class="block text-[11px] text-txt-secondary mb-1">시각 (부터)</label>
+          <input id="hf-from" type="datetime-local" onchange="renderHistory()" class="border border-border rounded-lg px-2 py-1.5 bg-base text-sm"></div>
+        <div><label class="block text-[11px] text-txt-secondary mb-1">시각 (까지)</label>
+          <input id="hf-to" type="datetime-local" onchange="renderHistory()" class="border border-border rounded-lg px-2 py-1.5 bg-base text-sm"></div>
+        <button onclick="resetHistoryFilter()" class="px-3 py-1.5 rounded-lg border border-border bg-white hover:bg-base text-xs font-medium"><i class="fa-solid fa-rotate-left"></i> 필터 초기화</button>
+        <span id="hf-count" class="text-xs text-txt-secondary ml-auto self-center"></span>
+      </div>
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border tbl-scroll">
+        <table class="w-full text-left text-sm whitespace-nowrap">
+          <thead class="sticky-head bg-base text-txt-secondary font-medium border-b border-border"><tr>
+            <th class="px-4 py-3">Run</th><th class="px-4 py-3">유형</th><th class="px-4 py-3">노드</th>
+            <th class="px-4 py-3">결과</th><th class="px-4 py-3">시각(KST)</th><th class="px-4 py-3 text-center">보고서</th></tr></thead>
+          <tbody class="divide-y divide-border" id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NODES ===== -->
+  <div id="view-nodes" class="view flex-1 flex-col min-w-0 hidden p-6 overflow-auto">
+    <div class="max-w-[1280px] mx-auto w-full">
+      <div class="flex items-center justify-between mb-4">
+        <div><h2 class="text-xl font-bold">점검 노드 관리</h2>
+          <p class="text-sm text-txt-secondary mt-1">그룹·IP·계정을 등록하면 실행 시 동적 인벤토리로 사용됩니다. 자격증명은 암호화 보관되며 화면에 노출되지 않습니다.</p></div>
+        <div class="flex gap-2">
+          <button onclick="viewInfraInventory()" class="bg-white border border-border hover:bg-base text-txt-secondary text-sm font-medium px-3 py-2 rounded-[8px] flex items-center gap-2"><i class="fa-solid fa-file-lines"></i> 통합 인벤토리</button>
+          <button onclick="openNodeModal()" class="bg-aolda-primary hover:bg-aolda-deep text-white text-sm font-bold px-4 py-2 rounded-[8px] flex items-center gap-2"><i class="fa-solid fa-plus"></i> 노드 추가</button>
+        </div>
+      </div>
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border p-4 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-txt-primary"><i class="fa-solid fa-layer-group text-aolda-primary"></i> 노드 그룹 관리</h3>
+          <p class="text-xs text-txt-secondary">대역 정리문서 기준 그룹. 자유롭게 추가·삭제할 수 있습니다(사용 중인 그룹은 삭제 불가).</p>
+        </div>
+        <div id="group-chips" class="flex flex-wrap gap-2 mb-3"></div>
+        <div class="flex gap-2">
+          <input id="new-group-name" type="text" placeholder="새 그룹명 (예: dmz_servers)" onkeydown="if(event.key==='Enter')addGroup()"
+            class="flex-1 max-w-[280px] border border-border rounded-lg px-3 py-1.5 text-sm bg-base">
+          <button onclick="addGroup()" class="bg-aolda-primary hover:bg-aolda-deep text-white text-sm font-medium px-3 py-1.5 rounded-lg flex items-center gap-1"><i class="fa-solid fa-plus text-[10px]"></i> 그룹 추가</button>
+        </div>
+      </div>
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border tbl-scroll">
+        <table class="w-full text-left text-sm whitespace-nowrap">
+          <thead class="sticky-head bg-base text-txt-secondary font-medium border-b border-border"><tr>
+            <th class="px-4 py-3">그룹</th><th class="px-4 py-3">이름</th><th class="px-4 py-3">호스트(IP)</th>
+            <th class="px-4 py-3">계정</th><th class="px-4 py-3">도메인</th><th class="px-4 py-3">인증</th><th class="px-4 py-3 text-center">연결 상태</th><th class="px-4 py-3 text-center">작업</th></tr></thead>
+          <tbody class="divide-y divide-border" id="nodes-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POLICY ===== -->
+  <div id="view-policy" class="view flex-1 flex-col min-w-0 hidden p-6 overflow-auto">
+    <div class="max-w-[1000px] mx-auto w-full space-y-4">
+      <div><h2 class="text-xl font-bold">정책 팩 관리</h2>
+        <p class="text-sm text-txt-secondary mt-1">정의서(md)와 마스터 플레이북(yml)을 올려 새 버전으로 항목·기준값을 갱신합니다. 적용 전 변경 diff를 확인합니다.</p></div>
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border p-5 space-y-3">
+        <div class="flex items-center gap-3 flex-wrap"><span class="text-sm font-bold text-txt-primary">활성 정책 버전</span>
+          <select id="policy-select" class="border border-border rounded-lg px-3 py-1.5 text-sm bg-base"></select>
+          <button onclick="switchPolicy()" class="text-sm bg-aolda-primary text-white rounded-lg px-3 py-1.5 hover:bg-aolda-deep"><i class="fa-solid fa-lock text-[10px]"></i> 전환(관리자)</button>
+          <span id="policy-clauses" class="text-xs text-txt-secondary"></span></div>
+        <div class="flex items-center gap-2 flex-wrap border-t border-border pt-3">
+          <span class="text-xs text-txt-secondary">문서 보기:</span>
+          <button onclick="viewPolicyDoc('definition')" class="text-xs bg-base border border-border rounded-lg px-3 py-1.5 hover:bg-border"><i class="fa-regular fa-file-lines"></i> 정의서 보기</button>
+          <button onclick="viewPolicyDoc('playbook')" class="text-xs bg-base border border-border rounded-lg px-3 py-1.5 hover:bg-border"><i class="fa-solid fa-scroll"></i> 플레이북 보기</button>
+          <button onclick="viewPolicyDoc('mapping')" class="text-xs bg-base border border-border rounded-lg px-3 py-1.5 hover:bg-border"><i class="fa-solid fa-diagram-project"></i> 매핑표 보기</button>
+          <span class="mx-2 text-border">|</span>
+          <button onclick="openAdminPw()" class="text-xs bg-base border border-border rounded-lg px-3 py-1.5 hover:bg-border"><i class="fa-solid fa-key"></i> 관리자 패스워드 변경</button>
+        </div>
+      </div>
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border p-5 space-y-3">
+        <h3 class="font-bold text-txt-primary">적용된 정책 팩 관리 <span class="text-xs font-normal text-txt-secondary">(수정·삭제 시 관리자 패스워드 필요)</span></h3>
+        <div id="policy-packs" class="divide-y divide-border"></div>
+      </div>
+      <div class="bg-card rounded-[12px] shadow-aolda border border-border p-5 space-y-4">
+        <div>
+          <h3 class="font-bold text-txt-primary">새 정책 팩 인제스트</h3>
+          <p class="text-xs text-txt-secondary mt-0.5">정의서(.md)와 마스터 플레이북(.yml)을 올려 다음 주기 정책을 등록합니다. 적용 시 관리자 패스워드가 필요합니다.</p>
+        </div>
+        <div class="max-w-[220px]">
+          <label class="text-xs font-medium text-txt-secondary">새 버전 번호</label>
+          <input id="ing-version" placeholder="예: 2027" class="w-full mt-1 border border-border rounded-lg px-3 py-2 text-sm bg-base focus:border-aolda-primary outline-none">
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <label for="ing-md-file" class="group cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-4 hover:border-aolda-primary hover:bg-aolda-mist/30 transition">
+            <div class="w-10 h-10 rounded-full bg-aolda-mist flex items-center justify-center text-aolda-primary group-hover:scale-105 transition"><i class="fa-regular fa-file-lines"></i></div>
+            <div class="text-sm font-medium text-txt-primary">보안 정의서</div>
+            <div id="ing-md-name" class="text-xs text-txt-secondary text-center truncate max-w-full">.md 선택</div>
+          </label>
+          <label for="ing-yml-file" class="group cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-4 hover:border-aolda-primary hover:bg-aolda-mist/30 transition">
+            <div class="w-10 h-10 rounded-full bg-aolda-mist flex items-center justify-center text-aolda-primary group-hover:scale-105 transition"><i class="fa-solid fa-scroll"></i></div>
+            <div class="text-sm font-medium text-txt-primary">마스터 플레이북</div>
+            <div id="ing-yml-name" class="text-xs text-txt-secondary text-center truncate max-w-full">.yml 선택</div>
+          </label>
+          <label for="ing-map-file" class="group cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-4 hover:border-aolda-primary hover:bg-aolda-mist/30 transition">
+            <div class="w-10 h-10 rounded-full bg-aolda-mist flex items-center justify-center text-aolda-primary group-hover:scale-105 transition"><i class="fa-solid fa-diagram-project"></i></div>
+            <div class="text-sm font-medium text-txt-primary">매핑표</div>
+            <div id="ing-map-name" class="text-xs text-txt-secondary text-center truncate max-w-full">.md 선택</div>
+          </label>
+          <input id="ing-md-file" type="file" accept=".md,.txt" class="hidden" onchange="showFileName('ing-md-name',this)">
+          <input id="ing-yml-file" type="file" accept=".yml,.yaml" class="hidden" onchange="showFileName('ing-yml-name',this)">
+          <input id="ing-map-file" type="file" accept=".md,.txt" class="hidden" onchange="showFileName('ing-map-name',this)">
+        </div>
+        <button onclick="doIngest()" class="w-full bg-aolda-primary hover:bg-aolda-deep text-white text-sm font-bold px-4 py-2.5 rounded-[8px] flex items-center justify-center gap-2"><i class="fa-solid fa-magnifying-glass-chart"></i> 변경 분석 (diff)</button>
+        <div id="ingest-result" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Node Modal -->
+<div id="node-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-50 flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-card w-[560px] rounded-xl shadow-2xl overflow-hidden border border-border">
+    <div class="p-5 border-b border-border bg-base flex justify-between items-center"><h2 class="text-lg font-bold" id="node-modal-title">노드 추가</h2>
+      <button onclick="closeNodeModal()" class="text-txt-secondary hover:text-txt-primary"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="p-6 grid grid-cols-2 gap-3 text-sm">
+      <div><label class="text-xs text-txt-secondary">그룹</label>
+        <select id="nf-group-sel" onchange="nodeGroupToggle()" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></select>
+        <input id="nf-group" placeholder="새 그룹명 입력" class="hidden w-full border border-aolda-primary rounded-lg px-3 py-2 bg-base mt-1 text-sm"></div>
+      <div><label class="text-xs text-txt-secondary">이름</label><input id="nf-name" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div><label class="text-xs text-txt-secondary">호스트(IP)</label><input id="nf-host" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div><label class="text-xs text-txt-secondary">포트</label><input id="nf-port" value="22" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div><label class="text-xs text-txt-secondary">계정</label><input id="nf-user" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div><label class="text-xs text-txt-secondary">인증 방식</label>
+        <select id="nf-auth" onchange="nodeAuthToggle()" class="w-full border border-border rounded-lg px-3 py-2 bg-base">
+          <option value="key">SSH 키 (권장)</option><option value="password">패스워드</option></select></div>
+      <div id="nf-key-wrap" class="col-span-2"><label class="text-xs text-txt-secondary">개인키 경로</label><input id="nf-key" placeholder="/home/ubuntu/.ssh/id_rsa" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div id="nf-pw-wrap" class="col-span-2 hidden"><label class="text-xs text-txt-secondary">패스워드 (암호화 보관)</label><input id="nf-pw" type="password" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div class="col-span-2">
+        <label class="text-xs text-txt-secondary">점검 대상 도메인 <span class="text-[10px]">(이 노드에 해당하는 보안 도메인만 선택 — 미선택 도메인은 '대상 아님')</span></label>
+        <div id="nf-domains" class="grid grid-cols-3 gap-1.5 mt-1"></div>
+      </div>
+      <div class="col-span-2 text-[11px] text-txt-secondary bg-base rounded p-2">🔒 자격증명은 서버에서 암호화되어 저장되며 이 화면·API 응답에 다시 표시되지 않습니다. SSH 키 방식을 권장합니다.</div>
+    </div>
+    <div class="p-4 bg-base border-t border-border flex justify-end gap-3">
+      <button onclick="closeNodeModal()" class="px-5 py-2 rounded-lg text-sm font-medium border border-border bg-white hover:bg-base">취소</button>
+      <button onclick="saveNode()" class="px-5 py-2 rounded-lg text-sm font-bold bg-aolda-primary text-white">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Document Viewer Modal (정의서/플레이북) -->
+<div id="doc-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-50 flex items-center justify-center backdrop-blur-sm p-6">
+  <div class="bg-card w-full max-w-[900px] rounded-xl shadow-2xl overflow-hidden border border-border flex flex-col" style="max-height:85vh">
+    <div class="p-4 border-b border-border bg-base flex justify-between items-center gap-3 shrink-0">
+      <h2 class="text-base font-bold truncate" id="doc-title">문서</h2>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="docZoom(-1)" title="축소" class="w-8 h-8 rounded-lg border border-border bg-white hover:bg-base text-txt-secondary text-xs font-bold">A−</button>
+        <span id="doc-zoom" class="text-[11px] text-txt-secondary w-10 text-center">100%</span>
+        <button onclick="docZoom(1)" title="확대" class="w-8 h-8 rounded-lg border border-border bg-white hover:bg-base text-txt-secondary text-xs font-bold">A+</button>
+        <button onclick="docDownload()" title="다운로드" class="h-8 px-3 rounded-lg border border-border bg-white hover:bg-base text-txt-secondary text-xs font-medium"><i class="fa-solid fa-download"></i> 다운로드</button>
+        <button onclick="document.getElementById('doc-ov').classList.remove('open')" class="w-8 h-8 rounded-lg hover:bg-border text-txt-secondary"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="doc-body" class="flex-1 min-h-0 overflow-auto bg-white" style="font-size:14px"></div>
+  </div>
+</div>
+
+<!-- Admin Password Change Modal -->
+<div id="adminpw-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-50 flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-card w-[420px] rounded-xl shadow-2xl overflow-hidden border border-border">
+    <div class="p-5 border-b border-border bg-base flex justify-between items-center"><h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-key text-aolda-primary"></i> 관리자 패스워드 변경</h2>
+      <button onclick="document.getElementById('adminpw-ov').classList.remove('open')" class="text-txt-secondary hover:text-txt-primary"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="p-6 space-y-3 text-sm">
+      <div><label class="text-xs text-txt-secondary">현재 패스워드</label><input id="pw-cur" type="password" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div><label class="text-xs text-txt-secondary">새 패스워드 (4자 이상)</label><input id="pw-new" type="password" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+      <div><label class="text-xs text-txt-secondary">새 패스워드 확인</label><input id="pw-new2" type="password" class="w-full border border-border rounded-lg px-3 py-2 bg-base"></div>
+    </div>
+    <div class="p-4 bg-base border-t border-border flex justify-end gap-3">
+      <button onclick="document.getElementById('adminpw-ov').classList.remove('open')" class="px-5 py-2 rounded-lg text-sm font-medium border border-border bg-white hover:bg-base">취소</button>
+      <button onclick="changeAdminPw()" class="px-5 py-2 rounded-lg text-sm font-bold bg-aolda-primary text-white">변경</button>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 패스워드 확인(게이트) — 마스킹 입력 -->
+<div id="pwgate-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-[60] flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-card w-[400px] rounded-xl shadow-2xl overflow-hidden border border-border">
+    <div class="p-5 border-b border-border bg-base flex justify-between items-center"><h2 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-lock text-aolda-primary"></i> 관리자 인증</h2>
+      <button onclick="pwGateResolve(null)" class="text-txt-secondary hover:text-txt-primary"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="p-6 space-y-2 text-sm">
+      <p id="pwgate-msg" class="text-xs text-txt-secondary">관리자 패스워드를 입력하세요.</p>
+      <input id="pwgate-input" type="password" autocomplete="current-password" placeholder="관리자 패스워드"
+             class="w-full border border-border rounded-lg px-3 py-2 bg-base" onkeydown="if(event.key==='Enter')pwGateResolve(this.value);if(event.key==='Escape')pwGateResolve(null);">
+    </div>
+    <div class="p-4 bg-base border-t border-border flex justify-end gap-3">
+      <button onclick="pwGateResolve(null)" class="px-5 py-2 rounded-lg text-sm font-medium border border-border bg-white hover:bg-base">취소</button>
+      <button onclick="pwGateResolve(document.getElementById('pwgate-input').value)" class="px-5 py-2 rounded-lg text-sm font-bold bg-aolda-primary text-white">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 공용 확인(confirm) 모달 — 네이티브 alert/confirm 대체 -->
+<div id="cf-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-[60] flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-card w-[420px] rounded-xl shadow-2xl overflow-hidden border border-border" style="color:#1E2B3C">
+    <div class="p-5 border-b border-border bg-base flex items-center gap-2"><i id="cf-icon" class="fa-solid fa-triangle-exclamation" style="color:#E8A13C"></i><h2 id="cf-title" class="text-base font-bold" style="color:#1E2B3C">확인</h2></div>
+    <div class="p-6"><p id="cf-msg" class="text-sm whitespace-pre-line" style="color:#334155">계속할까요?</p></div>
+    <div class="p-4 bg-base border-t border-border flex justify-end gap-3">
+      <button onclick="cfResolve(false)" class="px-5 py-2 rounded-lg text-sm font-medium border border-border bg-white hover:bg-base" style="color:#1E2B3C">취소</button>
+      <button id="cf-ok" onclick="cfResolve(true)" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#E5484D">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 공용 입력(prompt) 모달 — 네이티브 prompt 대체 -->
+<div id="pm-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-[60] flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-card w-[420px] rounded-xl shadow-2xl overflow-hidden border border-border" style="color:#1E2B3C">
+    <div class="p-5 border-b border-border bg-base flex items-center gap-2"><i class="fa-solid fa-pen" style="color:#3D7EBB"></i><h2 id="pm-title" class="text-base font-bold" style="color:#1E2B3C">입력</h2></div>
+    <div class="p-6 space-y-2"><p id="pm-msg" class="text-xs" style="color:#64748B"></p>
+      <input id="pm-input" type="text" class="w-full border border-border rounded-lg px-3 py-2 bg-base" style="color:#1E2B3C"
+             onkeydown="if(event.key==='Enter')pmResolve(this.value);if(event.key==='Escape')pmResolve(null);"></div>
+    <div class="p-4 bg-base border-t border-border flex justify-end gap-3">
+      <button onclick="pmResolve(null)" class="px-5 py-2 rounded-lg text-sm font-medium border border-border bg-white hover:bg-base" style="color:#1E2B3C">취소</button>
+      <button onclick="pmResolve(document.getElementById('pm-input').value)" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#3D7EBB">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 상세 모니터링 시각화 모달 -->
+<div id="mon-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-[55] flex items-center justify-center backdrop-blur-sm p-4">
+  <div class="bg-base w-full max-w-[1120px] rounded-2xl shadow-2xl border border-border flex flex-col" style="max-height:90vh">
+    <div class="p-5 border-b border-border bg-card rounded-t-2xl flex justify-between items-center shrink-0">
+      <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-chart-line text-aolda-primary"></i> 상세 보안 모니터링 <span id="mon-node" class="text-xs font-normal text-txt-secondary"></span></h2>
+      <div class="flex items-center gap-4">
+        <button onclick="exportMonitoringPDF()" class="text-xs text-white font-bold px-3 py-1.5 rounded-lg" style="background:#2B5C8F"><i class="fa-solid fa-file-pdf"></i> PDF 저장</button>
+        <button onclick="openMonitoring()" class="text-xs text-aolda-primary hover:underline"><i class="fa-solid fa-rotate"></i> 새로고침</button>
+        <button onclick="document.getElementById('mon-ov').classList.remove('open')" class="text-txt-secondary hover:text-txt-primary"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+    </div>
+    <div id="mon-body" class="p-5 space-y-5 overflow-y-auto"><div class="text-center text-sm text-txt-secondary py-10"><i class="fa-solid fa-spinner fa-spin"></i> 불러오는 중...</div></div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div id="drawer-ov" class="drawer-ov fixed inset-0 bg-txt-primary/30 z-40" onclick="closeDrawer()"></div>
+<div id="drawer" class="drawer-pn fixed top-0 right-0 h-full w-[560px] bg-card shadow-2xl z-50 flex flex-col"></div>
+
+<!-- Scope 선택 Modal (점검/조치 공통) -->
+<div id="scope-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-50 flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-card w-[560px] rounded-xl shadow-2xl overflow-hidden border border-border">
+    <div id="scope-head" class="p-5 border-b border-border bg-base"><h2 class="text-lg font-bold flex items-center gap-2"><i id="scope-icon" class="fa-solid fa-magnifying-glass"></i> <span id="scope-title">보안 점검 대상 선택</span></h2></div>
+    <div class="p-6 text-sm text-txt-secondary space-y-4">
+      <p id="scope-desc">범위를 선택하면 아래에 실행 명령이 표시됩니다. 확인 후 <b>실행</b>을 누르세요.</p>
+      <div>
+        <button onclick="selectScope('')" id="scope-all-btn" class="w-full mb-2 px-4 py-2.5 rounded-lg text-sm font-bold bg-txt-primary text-white hover:opacity-90 flex items-center justify-center gap-2"><i class="fa-solid fa-layer-group"></i> 전체 도메인</button>
+        <div id="scope-domains" class="grid grid-cols-3 gap-2"></div>
+      </div>
+      <div>
+        <div class="text-[11px] text-txt-secondary mb-1">실행 명령 미리보기</div>
+        <div id="scope-cmd" class="p-3 bg-terminal text-[#E2E8F0] rounded-lg font-mono text-xs break-all">범위를 선택하세요.</div>
+      </div>
+    </div>
+    <div class="p-4 bg-base border-t border-border flex justify-end gap-3">
+      <button onclick="closeScope()" class="px-5 py-2 rounded-lg text-sm font-medium border border-border bg-white hover:bg-base">취소</button>
+      <button id="scope-run-btn" onclick="runScope()" disabled class="px-5 py-2 rounded-lg text-sm font-bold bg-aolda-primary text-white disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-play"></i> 실행</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirm-ov" class="modal-ov fixed inset-0 bg-txt-primary/50 z-50 flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-card w-[520px] rounded-xl shadow-2xl overflow-hidden border border-border">
+    <div class="p-5 border-b border-border bg-base"><h2 class="text-lg font-bold text-status-vuln flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> 보안 조치 실행 확인</h2></div>
+    <div class="p-6 text-sm text-txt-secondary space-y-3">
+      <p>아래 명령이 <b class="text-txt-primary">대상 노드의 실제 설정을 변경</b>합니다. 조치 후 자동으로 재점검이 수행되어 보고서가 생성됩니다.</p>
+      <div id="confirm-target" class="text-xs font-medium text-aolda-deep bg-aolda-mist rounded px-3 py-2">대상: 전체 항목</div>
+      <div id="confirm-cmd" class="p-3 bg-terminal text-[#E2E8F0] rounded-lg font-mono text-xs break-all">$ ansible-playbook security-policy-2026.yml --limit &lt;노드&gt; -e "apply_policy=true"</div>
+      <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="confirm-chk" class="mt-1" onchange="document.getElementById('confirm-btn').disabled=!this.checked"> <span>위 내용을 이해했으며 조치를 실행합니다.</span></label>
+    </div>
+    <div class="p-4 bg-base border-t border-border flex justify-end gap-3">
+      <button onclick="closeConfirm()" class="px-5 py-2 rounded-lg text-sm font-medium border border-border bg-white hover:bg-base">취소</button>
+      <button id="confirm-btn" disabled onclick="doRemediate()" class="px-5 py-2 rounded-lg text-sm font-bold bg-status-vuln text-white disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-wrench"></i> 조치 실행</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 right-6 bg-txt-primary text-white px-5 py-3 rounded-lg shadow-2xl text-sm font-medium z-[60] transition-all opacity-0 translate-y-4 pointer-events-none"></div>
+<!-- 실행 중 배너(동시 실행 방지 안내) -->
+<div id="run-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[65] flex items-center gap-2 px-4 py-2 rounded-full shadow-lg text-sm font-medium text-white" style="background:#2B5C8F">
+  <span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-70" style="background:#7FB4DF"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5" style="background:#D6E7F5"></span></span>
+  <span id="run-banner-text">실행 중</span>
+</div>
+
+<script>
+const API = '';
+let CFG = {mode:'mock'};
+let lastReportRunId = null;
+
+const STC = {pass:{t:'양호',c:'text-status-good',bg:'bg-status-goodBg',b:'border-[#C3E6D4]'},
+  fail:{t:'취약',c:'text-status-vuln',bg:'bg-status-vulnBg',b:'border-[#FAD4D5]'},
+  unknown:{t:'진단불가',c:'text-status-unknown',bg:'bg-status-unknownBg',b:'border-[#F5E0BF]'},
+  unchecked:{t:'점검전',c:'text-status-pending',bg:'bg-status-pendingBg',b:'border-border'},
+  na:{t:'대상 아님',c:'text-txt-secondary',bg:'bg-base',b:'border-border'}};
+const SEV = {'상':'text-status-vuln','중':'text-status-unknown','하':'text-txt-secondary'};
+const ENF={full:{t:'🟢 강제',c:'bg-status-goodBg text-status-good'},gate:{t:'🔒 게이트',c:'bg-status-unknownBg text-status-unknown'},audit:{t:'🔍 점검만',c:'bg-base border border-border text-txt-secondary'}};
+function enfBadge(e){const x=ENF[e]||ENF.full;return `<span class="px-2.5 py-1 text-xs rounded-md font-medium ${x.c}">${x.t}</span>`;}
+function enfChip(e){const x=ENF[e]||ENF.full;return `<span class="px-2 py-1 text-[11px] rounded font-medium ${x.c}">${x.t}</span>`;}
+
+function badge(st){const s=STC[st]||STC.unchecked;return `<span class="px-2.5 py-1 ${s.bg} ${s.c} font-bold text-[11px] rounded border ${s.b}">${s.t}</span>`;}
+async function api(p,opt){const r=await fetch(API+p,opt);return r.json();}
+function kst(iso){if(!iso)return '-';try{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' KST';}catch(e){return iso;}}
+
+// ---- Navigation ----
+let CUR_VIEW='dashboard';
+function navigate(view){
+  CUR_VIEW=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  const el=document.getElementById('view-'+view); el.classList.remove('hidden');
+  el.classList.add('flex'); if(view==='dashboard')el.classList.remove('flex');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    const active=n.dataset.view===view;
+    n.className='nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg relative '+
+      (active?'bg-aolda-mist text-aolda-primary font-semibold':'text-txt-secondary hover:bg-base font-medium');
+  });
+  refreshCurrentView();
+}
+// 현재 보고 있는 화면의 데이터만 다시 로드 (노드 전환 시 즉시 반영용)
+function refreshCurrentView(){
+  const v=CUR_VIEW;
+  if(v==='dashboard')loadDashboard();
+  else if(v==='items')loadItems();
+  else if(v==='history')loadHistory();
+  else if(v==='nodes')loadNodes();
+  else if(v==='policy')loadPolicy();
+}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('.nav-item');if(b)navigate(b.dataset.view);});
+
+// ---- Config / Topbar ----
+async function loadConfig(){
+  CFG=await api('/api/config');
+  renderActiveNode(CFG.active_node);
+}
+function renderActiveNode(n){
+  if(!n)return;
+  document.getElementById('tb-node-name').textContent=n.name;
+  document.getElementById('tb-node-host').textContent=n.host;
+  document.getElementById('tb-node-os').textContent='· '+(n.os_info||'');
+}
+// 노드 스위처
+function toggleNodeSwitch(e){e.stopPropagation();closeMenus('node-switch');
+  const box=document.getElementById('node-switch');box.classList.toggle('hidden');
+  if(!box.classList.contains('hidden'))renderNodeSwitch();}
+function renderNodeSwitch(){
+  const list=document.getElementById('node-switch-list');const ns=CFG.nodes||[];
+  const groups={};ns.forEach(n=>{(groups[n.group_name]=groups[n.group_name]||[]).push(n);});
+  const act=CFG.active_node?CFG.active_node.id:null;
+  list.innerHTML=Object.entries(groups).map(([g,arr])=>`
+    <div class="px-4 pt-2 pb-1 text-[10px] font-bold text-txt-secondary uppercase tracking-wide">${g}</div>
+    ${arr.map(n=>`<button onclick="switchNode(${n.id})" class="w-full flex items-center justify-between px-4 py-2 hover:bg-base text-left ${n.id===act?'bg-aolda-mist/40':''}">
+      <div class="flex items-center gap-2"><i class="fa-solid fa-server text-xs ${n.id===act?'text-aolda-primary':'text-txt-secondary'}"></i>
+        <div><div class="text-sm font-medium">${n.name}</div><div class="text-[11px] text-txt-secondary font-mono">${n.host} · ${n.os_info||''}</div></div></div>
+      ${n.id===act?'<i class="fa-solid fa-check text-aolda-primary text-xs"></i>':(n.enabled?'':'<span class="text-[10px] text-txt-secondary">비활성</span>')}
+    </button>`).join('')}`).join('');
+}
+async function switchNode(id){
+  const r=await api('/api/active-node',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  if(r.ok){
+    CFG.active_node=r.active_node;
+    renderActiveNode(r.active_node);
+    // 노드 스위처 하이라이트 즉시 갱신
+    if(!document.getElementById('node-switch').classList.contains('hidden'))renderNodeSwitch();
+    // 열려 있는 항목 드로어는 이전 노드 기준이므로 닫아 혼선 방지
+    try{closeDrawer();}catch(e){}
+    // 현재 보고 있는 화면 데이터 즉시 재로드 (대시보드뿐 아니라 항목/이력/노드/정책 포함)
+    refreshCurrentView();
+    loadNotifications();
+    toast('대상 노드: '+r.active_node.name);
+  }
+  closeMenus();
+}
+// 계정 팝오버
+function toggleAccount(e){e.stopPropagation();closeMenus('account-pop');
+  const box=document.getElementById('account-pop');box.classList.toggle('hidden');
+  if(!box.classList.contains('hidden'))renderAccount();}
+function renderAccount(){
+  const a=CFG.account||{};
+  document.getElementById('acc-name').textContent=a.display_name||a.username||'-';
+  document.getElementById('acc-role').textContent=a.role||'-';
+  document.getElementById('acc-body').innerHTML=`
+    <div class="flex justify-between"><span class="text-txt-secondary">계정</span><span class="font-mono">${a.username||'-'}</span></div>
+    <div class="flex justify-between"><span class="text-txt-secondary">이메일</span><span class="font-mono text-xs">${a.email||'-'}</span></div>
+    <div class="flex justify-between"><span class="text-txt-secondary">조직</span><span>${a.org||'-'}</span></div>
+    <div class="flex justify-between"><span class="text-txt-secondary">Control Node</span><span class="font-mono text-xs">${a.control_node||'-'}</span></div>
+    <div class="mt-2 pt-2 border-t border-border text-[11px] text-txt-secondary">${a.auth||''}</div>`;
+}
+function closeMenus(except){['node-switch','account-pop','notif-pop'].forEach(id=>{if(id!==except)document.getElementById(id)?.classList.add('hidden');});}
+document.addEventListener('click',()=>closeMenus());
+
+// ---- 알림 센터 (노드별) ----
+const NOTIF_ICON={audit:'fa-magnifying-glass',remediation:'fa-wrench',vuln:'fa-bug',policy:'fa-file-shield',node:'fa-server'};
+const NOTIF_COLOR={success:'text-status-good',warn:'text-status-unknown',error:'text-status-vuln',info:'text-aolda-primary'};
+function toggleNotif(e){e.stopPropagation();closeMenus('notif-pop');
+  const box=document.getElementById('notif-pop');const willOpen=box.classList.contains('hidden');box.classList.toggle('hidden');
+  // 팝오버 열기만으로는 읽음 처리하지 않음(항목 클릭/모두읽음에서만 처리)
+  if(willOpen)renderNotifList();
+}
+async function loadNotifications(){
+  try{const d=await api('/api/notifications');window.__notifs=d.items||[];
+    const b=document.getElementById('notif-badge');
+    if(d.unread>0){b.textContent=d.unread>99?'99+':d.unread;b.classList.remove('hidden');}else b.classList.add('hidden');
+    const nn=document.getElementById('notif-node');if(nn)nn.textContent='· 전체 노드 통합';
+    if(!document.getElementById('notif-pop').classList.contains('hidden'))renderNotifList();
+  }catch(e){}
+}
+function renderNotifList(){
+  const list=document.getElementById('notif-list');const items=window.__notifs||[];
+  if(!items.length){list.innerHTML='<div class="px-4 py-10 text-center text-xs text-txt-secondary">알림이 없습니다.</div>';return;}
+  const act=CFG.active_node?CFG.active_node.id:null;
+  list.innerHTML=items.map(n=>{
+    // 발생 노드 칩: 실제 노드면 노드명, 전역(정책 등)이면 '시스템'
+    const isNode=n.node_id&&n.node_name;
+    const chip=isNode
+      ? `<span class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full ${n.node_id===act?'bg-aolda-mist text-aolda-deep':'bg-base text-txt-secondary'} border border-border"><i class="fa-solid fa-server text-[8px]"></i>${escapeHtml(n.node_name)}</span>`
+      : `<span class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-base text-txt-secondary border border-border"><i class="fa-solid fa-gear text-[8px]"></i>시스템</span>`;
+    return `
+    <div onclick="notifClick('${n.link_view||'dashboard'}',${n.node_id||0},${n.id})" class="px-4 py-3 hover:bg-base cursor-pointer flex items-start gap-3 ${n.read?'':'bg-aolda-mist/20'}">
+      <i class="fa-solid ${NOTIF_ICON[n.kind]||'fa-circle-info'} ${NOTIF_COLOR[n.level]||'text-txt-secondary'} mt-0.5"></i>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 mb-0.5">${chip}<span class="text-[10px] text-txt-secondary">${kst(n.created_at)}</span></div>
+        <div class="text-sm font-medium text-txt-primary truncate">${n.title||''}</div>
+        <div class="text-xs text-txt-secondary line-clamp-2">${n.message||''}</div>
+      </div>
+      <button onclick="event.stopPropagation();deleteNotif(${n.id})" class="text-txt-secondary hover:text-status-vuln shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
+    </div>`;}).join('');
+}
+// 알림 클릭: 그 알림만 읽음 처리 → 발생 노드로 전환(필요 시) → 해당 화면으로 이동
+async function notifClick(view,nodeId,notifId){
+  closeMenus();
+  if(notifId){try{await fetch('/api/notifications/'+notifId+'/read',{method:'POST'});}catch(e){}}
+  const act=CFG.active_node?CFG.active_node.id:null;
+  if(nodeId&&nodeId>0&&nodeId!==act){
+    await switchNode(nodeId);   // 대상 노드 전환 + 현재 화면 갱신
+  }
+  navigate(view);
+  loadNotifications();
+}
+async function deleteNotif(id){await fetch('/api/notifications/'+id+'/delete',{method:'POST'});loadNotifications();}
+async function markAllRead(){await fetch('/api/notifications/read',{method:'POST'});loadNotifications();}
+async function clearNotifs(){await fetch('/api/notifications/clear',{method:'POST'});loadNotifications();}
+async function clearAllNotifs(){
+  if(!await confirmModal('전체 노드의 모든 알림을 삭제할까요? 되돌릴 수 없습니다.',{title:'알림 모두 삭제',okText:'모두 삭제'}))return;
+  await fetch('/api/notifications/clear',{method:'POST'});
+  window.__notifs=[];renderNotifList();loadNotifications();toast('알림을 모두 삭제했습니다');
+}
+
+// ---- 상세 모니터링 시각화 ----
+const MON_C={pass:'#27A567',fail:'#E5484D',unknown:'#E8A13C',unchecked:'#98A2B3',primary:'#3D7EBB',track:'#E4EAF1'};
+function compColor(p){return p==null?'#98A2B3':(p>=80?'#27A567':p>=50?'#E8A13C':'#E5484D');}
+function donutSVG(pct,r=52,stroke=13){
+  const cx=r+stroke, C=2*Math.PI*r, off=C*(1-((pct||0)/100));
+  const col=compColor(pct);
+  return `<svg width="${cx*2}" height="${cx*2}" viewBox="0 0 ${cx*2} ${cx*2}">
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${MON_C.track}" stroke-width="${stroke}"/>
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 ${cx} ${cx})"/>
+    <text x="${cx}" y="${cx}" text-anchor="middle" dominant-baseline="central" font-size="${r*0.5}" font-weight="700" fill="#1E2B3C">${pct==null?'–':pct+'%'}</text></svg>`;
+}
+function statusBar(o){
+  const tot=(o.pass+o.fail+o.unknown+o.unchecked)||1;
+  const seg=(n,c,l)=> n?`<div style="width:${n/tot*100}%;background:${c}" title="${l} ${n}"></div>`:'';
+  return `<div class="flex h-2.5 rounded-full overflow-hidden bg-[#EEF2F6]">
+    ${seg(o.pass,MON_C.pass,'양호')}${seg(o.fail,MON_C.fail,'취약')}${seg(o.unknown,MON_C.unknown,'진단불가')}${seg(o.unchecked,MON_C.unchecked,'미점검')}</div>`;
+}
+function trendSVG(pts){
+  if(!pts||pts.length<2)return '<div class="text-xs text-txt-secondary py-8 text-center">추세 데이터가 부족합니다. (점검을 2회 이상 실행하면 표시됩니다)</div>';
+  const W=640,H=200,padL=34,padR=16,padT=22,padB=26;
+  const n=pts.length, iw=W-padL-padR, ih=H-padT-padB;
+  const X=i=>padL+(n===1?iw/2:iw*i/(n-1));
+  const Y=v=>padT+ih*(1-v/100);
+  const top=padT, bot=padT+ih;   // 라벨이 벗어나면 안 되는 축 내부 경계
+  const line=pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.compliance).toFixed(1)}`).join(' ');
+  const area=`${padL},${bot} `+line+` ${X(n-1)},${bot}`;
+  const grid=[0,25,50,75,100].map(g=>`<line x1="${padL}" y1="${Y(g)}" x2="${W-padR}" y2="${Y(g)}" stroke="#EEF2F6"/><text x="${padL-5}" y="${Y(g)+3}" text-anchor="end" font-size="9" fill="#94A3B8">${g}</text>`).join('');
+  const marks=pts.map((p,i)=>{
+    const x=X(i),y=Y(p.compliance),col=compColor(p.compliance);
+    // 값 라벨: 점 위(y-8)에 두되, 축 위쪽을 벗어나면 점 아래(y+13)로 내려 항상 축 내부에 표시
+    let ly=y-8; if(ly<top+9)ly=y+15; if(ly>bot-2)ly=bot-2;
+    return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${MON_C.primary}" stroke="#fff" stroke-width="1.5"><title>${kst(p.t)} · 준수율 ${p.compliance}% (양호 ${p.pass}·취약 ${p.fail}·진단불가 ${p.unknown})</title></circle>
+      <text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${p.compliance}</text></g>`;
+  }).join('');
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    ${grid}<polygon points="${area}" fill="${MON_C.primary}" opacity="0.08"/>
+    <polyline points="${line}" fill="none" stroke="${MON_C.primary}" stroke-width="2.5" stroke-linejoin="round"/>${marks}</svg>`;
+}
+const MON_PDF_CSS=`
+.text-txt-primary{color:#1E2B3C}.text-txt-secondary{color:#64748B}.text-aolda-primary{color:#3D7EBB}.text-aolda-deep{color:#2B5C8F}
+.text-status-good{color:#27A567}.text-status-vuln{color:#E5484D}.text-status-unknown{color:#E8A13C}
+.bg-card{background:#fff}.bg-base{background:#F6F8FA}.border-border{border-color:#E4EAF1}
+.rounded-xl{border-radius:12px}
+@media print{@page{size:A4;margin:12mm}.bg-card,section,svg{break-inside:avoid;page-break-inside:avoid}}
+`;
+function exportMonitoringPDF(){
+  // 서버 렌더 PDF(디자인 100% 반영). WeasyPrint 미설치 시 서버가 자체완결 HTML로 폴백.
+  toast('상세 모니터링 PDF를 생성합니다…');
+  window.location.href='/api/monitoring/pdf';
+}
+async function openMonitoring(){
+  document.getElementById('mon-ov').classList.add('open');
+  const body=document.getElementById('mon-body');
+  body.innerHTML='<div class="text-center text-sm text-txt-secondary py-10"><i class="fa-solid fa-spinner fa-spin"></i> 불러오는 중...</div>';
+  let m; try{ m=await api('/api/monitoring'); }catch(e){ body.innerHTML='<div class="text-center text-status-vuln py-10 text-sm">불러오기 실패</div>'; return; }
+  window.__monData=m;   // PDF 저장용
+  document.getElementById('mon-node').textContent=m.active_node?('· 현재 노드: '+m.active_node+(m.active_node_host?` (${m.active_node_host})`:'')):'';
+  const o=m.overall;
+  const legend=`<div class="flex flex-wrap gap-3 text-xs text-txt-secondary">
+    <span><i class="fa-solid fa-square" style="color:${MON_C.pass}"></i> 양호 ${o.pass}</span>
+    <span><i class="fa-solid fa-square" style="color:${MON_C.fail}"></i> 취약 ${o.fail}</span>
+    <span><i class="fa-solid fa-square" style="color:${MON_C.unknown}"></i> 진단불가 ${o.unknown}</span>
+    <span><i class="fa-solid fa-square" style="color:${MON_C.unchecked}"></i> 미점검 ${o.unchecked}</span></div>`;
+  // 1) 전체 도넛
+  const sec1=`<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-card rounded-xl border border-border p-4 flex flex-col items-center justify-center">
+      <div class="text-xs font-bold text-txt-secondary mb-2">전체 준수율</div>${donutSVG(o.compliance)}
+      <div class="text-[11px] text-txt-secondary mt-2">양호/(양호+취약+진단불가)</div></div>
+    <div class="bg-card rounded-xl border border-border p-4 md:col-span-2 flex flex-col justify-center gap-3">
+      <div class="text-xs font-bold text-txt-secondary">상태 분포 (총 ${o.total}개 항목)</div>
+      ${statusBar(o)}${legend}</div></div>`;
+  // 2) 도메인별 준수율
+  const domSorted=[...m.domains].sort((a,b)=>(a.compliance??-1)-(b.compliance??-1));
+  const sec2=`<div class="bg-card rounded-xl border border-border p-4">
+    <div class="text-sm font-bold mb-3"><i class="fa-solid fa-layer-group text-aolda-primary"></i> 도메인별 준수율</div>
+    <div class="space-y-3">${domSorted.map(d=>{
+      if(d.applicable===false)return `<div><div class="flex justify-between text-xs mb-1"><span class="font-medium text-txt-secondary">${escapeHtml(d.name)} <span>(${d.total})</span></span><span class="text-txt-secondary">🚫 대상 아님</span></div><div class="h-2.5 rounded-full bg-base border border-border"></div></div>`;
+      return `<div><div class="flex justify-between text-xs mb-1"><span class="font-medium">${escapeHtml(d.name)} <span class="text-txt-secondary">(${d.total})</span></span>
+        <span class="font-bold" style="color:${compColor(d.compliance)}">${d.compliance==null?'점검 전':d.compliance+'%'}</span></div>
+      ${statusBar(d)}</div>`;}).join('')}</div></div>`;
+  // 3) 조치 등급별(enforce)
+  const sec3=`<div class="bg-card rounded-xl border border-border p-4">
+    <div class="text-sm font-bold mb-3"><i class="fa-solid fa-shield-halved text-aolda-primary"></i> 조치 등급별 분포</div>
+    <div class="space-y-3">${m.enforce.map(e=>`
+      <div><div class="flex justify-between text-xs mb-1"><span class="font-medium">${escapeHtml(e.label)} <span class="text-txt-secondary">(${e.total})</span></span>
+        <span class="font-bold" style="color:${compColor(e.compliance)}">${e.compliance==null?'-':e.compliance+'%'}</span></div>
+      ${statusBar(e)}</div>`).join('')}</div></div>`;
+  // 4) 추세
+  const sec4=`<div class="bg-card rounded-xl border border-border p-4">
+    <div class="text-sm font-bold mb-2"><i class="fa-solid fa-chart-line text-aolda-primary"></i> 준수율 추세 <span class="text-xs font-normal text-txt-secondary">(현재 노드 점검 이력순)</span></div>
+    ${trendSVG(m.trend)}</div>`;
+  // 5) 노드별 비교
+  const nodeSorted=[...m.nodes].sort((a,b)=>(b.compliance??-1)-(a.compliance??-1));
+  const sec5=`<div class="bg-card rounded-xl border border-border p-4">
+    <div class="text-sm font-bold mb-3"><i class="fa-solid fa-server text-aolda-primary"></i> 노드별 준수율 비교</div>
+    <div class="space-y-2">${nodeSorted.map(nd=>`
+      <div class="flex items-center gap-3">
+        <div class="w-40 shrink-0 text-xs truncate ${nd.active?'font-bold text-aolda-deep':''}">${escapeHtml(nd.name)}${nd.active?' <i class="fa-solid fa-circle-dot text-[8px]"></i>':''}</div>
+        <div class="flex-1 h-4 rounded-full bg-[#EEF2F6] overflow-hidden"><div style="width:${nd.compliance||0}%;background:${compColor(nd.compliance)}" class="h-full"></div></div>
+        <div class="w-24 shrink-0 text-right text-xs">${nd.compliance==null?'<span class="text-txt-secondary">미점검</span>':`<b style="color:${compColor(nd.compliance)}">${nd.compliance}%</b> <span class="text-txt-secondary">(취약 ${nd.fail})</span>`}</div>
+      </div>`).join('')}</div></div>`;
+  body.innerHTML=sec1+sec2+sec3+sec4+sec5;
+}
+
+// ---- Dashboard ----
+async function loadDashboard(){
+  const d=await api('/api/dashboard');
+  document.getElementById('kpi-comp-pct').textContent=d.checked?d.compliance+'%':'-';
+  document.getElementById('kpi-comp-text').textContent=`${d.pass} / ${d.checked||0} 판정 · 대상 ${d.applicable_total||0} · 대상아님 ${d.na||0}`;
+  const donut=document.getElementById('kpi-donut');
+  const col=d.compliance>=80?'#27A567':d.compliance>=50?'#E8A13C':'#E5484D';
+  donut.style.setProperty('--p',(d.compliance||0)+'%');donut.style.setProperty('--c',col);
+  document.getElementById('kpi-fail').textContent=d.fail;
+  document.getElementById('kpi-unknown').textContent=d.unknown;
+  document.getElementById('kpi-checked').textContent=`점검 완료 ${d.checked} / ${d.total}`;
+  // gauges
+  const g=document.getElementById('gauges');g.innerHTML='';
+  for(const [cat,v] of Object.entries(d.categories)){
+    if(v.applicable===false){
+      g.innerHTML+=`<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-txt-secondary">${cat}</span><span class="text-txt-secondary">🚫 대상 아님</span></div>
+        <div class="h-2.5 rounded bg-base border border-border"></div></div>`;
+      continue;
+    }
+    const judged=v.pass+v.fail+v.unknown;const den=judged+v.unchecked||1;
+    const p=v.pass/den*100,f=v.fail/den*100,u=v.unknown/den*100,c=v.unchecked/den*100;
+    g.innerHTML+=`<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-txt-primary">${cat}</span><span class="text-txt-secondary">양호 ${v.pass} · 취약 ${v.fail} · 진단불가 ${v.unknown} / ${den}</span></div>
+      <div class="flex h-2.5 gap-[1px] rounded overflow-hidden bg-base" title="양호 ${v.pass} · 취약 ${v.fail} · 진단불가 ${v.unknown} · 미점검 ${v.unchecked}">
+      <div style="width:${p}%" class="bg-status-good"></div><div style="width:${f}%" class="bg-status-vuln"></div><div style="width:${u}%" class="bg-status-unknown"></div><div style="width:${c}%" class="bg-status-pending"></div></div></div>`;
+  }
+  // vuln table
+  const vb=document.getElementById('vuln-tbody');vb.innerHTML='';
+  if(!d.vuln_items.length)vb.innerHTML='<tr><td colspan="4" class="px-4 py-8 text-center text-txt-secondary">취약으로 판정된 항목이 없습니다. 점검을 실행해 확인하세요.</td></tr>';
+  d.vuln_items.forEach(it=>{
+    vb.innerHTML+=`<tr class="hover:bg-aolda-mist/30 cursor-pointer" onclick="openDrawer('${it.id}')">
+      <td class="px-4 py-3 font-mono text-txt-secondary text-xs">${it.id}</td>
+      <td class="px-4 py-3 font-medium">${it.title}</td>
+      <td class="px-4 py-3 text-txt-secondary">${it.category}</td>
+      <td class="px-4 py-3 text-center">${badge('fail')}</td></tr>`;
+  });
+  // activity
+  const ac=document.getElementById('activity');ac.innerHTML='';
+  const TYPE={audit:{t:'점검',c:'bg-aolda-mist text-aolda-primary',dot:'bg-aolda-primary'},
+    remediation:{t:'조치',c:'bg-status-vulnBg text-status-vuln',dot:'bg-status-vuln'}};
+  if(!d.activities.length)ac.innerHTML='<div class="text-xs text-txt-secondary">실행 이력이 없습니다.</div>';
+  d.activities.forEach((a,i)=>{const last=i===d.activities.length-1;const T=TYPE[a.run_type]||TYPE.audit;
+    const s=a.summary||{};let desc=a.run_type==='remediation'?`양호 ${s.pass||0}/${s.total||0}`:(a.run_type==='audit'?`취약 ${s.fail||0}건`:'취약점 주입');
+    ac.innerHTML+=`<div class="relative pl-5 ${last?'':'border-l'} border-border pb-4">
+      <div class="absolute w-2.5 h-2.5 ${T.dot} rounded-full -left-[5px] top-1 ring-2 ring-card"></div>
+      <div class="text-[10px] font-bold text-txt-secondary mb-1">${kst(a.started_at)}</div>
+      <div class="text-sm font-medium flex items-center gap-2 mb-1"><span class="px-1.5 py-0.5 ${T.c} text-[10px] rounded font-bold">${T.t}</span> Run #${a.id}</div>
+      <div class="text-xs text-txt-secondary flex gap-2 items-center">${desc}</div></div>`;
+  });
+  document.getElementById('last-check').textContent='마지막 점검: '+kst(d.activities.find(a=>a.run_type==='audit')?.started_at);
+}
+
+// ---- Items ----
+let curDomain='',curStatus='';
+function goItems(status){curStatus=status;curDomain='';navigate('items');}
+function activeDomains(){return (CFG.active_node&&CFG.active_node.domains)||[];}
+async function loadItems(){
+  const adoms=activeDomains();
+  const cf=document.getElementById('cat-filters');cf.innerHTML='';
+  // 전체 + 도메인칩(미배정 도메인은 자물쇠 표시로 '대상 아님' 안내)
+  cf.innerHTML+=`<button onclick="curDomain='';loadItems()" class="px-3 py-1.5 text-xs font-medium rounded-full ${curDomain===''?'bg-txt-primary text-white':'bg-base text-txt-secondary hover:bg-border'}">전체</button>`;
+  (CFG.domains||[]).forEach(d=>{const on=curDomain===d.name;const applic=adoms.includes(d.key);
+    cf.innerHTML+=`<button onclick="curDomain='${d.name}';loadItems()" title="${applic?'':'이 노드의 점검 대상 아님'}" class="px-3 py-1.5 text-xs font-medium rounded-full ${on?'bg-txt-primary text-white':(applic?'bg-base text-txt-secondary hover:bg-border':'bg-base text-txt-secondary opacity-60')}">${applic?'':'🚫 '}${d.name}</button>`;});
+  const sts=[['','전체'],['fail','취약'],['pass','양호'],['unknown','진단불가'],['unchecked','점검전'],['na','대상 아님']];
+  const sf=document.getElementById('status-filters');sf.innerHTML='';
+  sts.forEach(([v,l])=>{const on=curStatus===v;sf.innerHTML+=`<button onclick="curStatus='${v}';loadItems()" class="px-3 py-1.5 text-xs font-medium rounded-full ${on?'bg-aolda-primary text-white':'bg-base text-txt-secondary hover:bg-border'}">${l}</button>`;});
+  // domain name → key
+  const dkey=(CFG.domains||[]).find(d=>d.name===curDomain);
+  let q=[];if(dkey)q.push('domain='+dkey.key);if(curStatus)q.push('status='+curStatus);
+  const items=await api('/api/items'+(q.length?'?'+q.join('&'):''));
+  const tb=document.getElementById('items-tbody');tb.innerHTML='';
+  if(!items.length)tb.innerHTML='<tr><td colspan="5" class="px-4 py-8 text-center text-txt-secondary">해당 조건의 항목이 없습니다.</td></tr>';
+  items.forEach(it=>{tb.innerHTML+=`<tr class="hover:bg-aolda-mist/30 cursor-pointer" onclick="openDrawer('${it.id}')">
+    <td class="px-4 py-3 font-mono text-txt-secondary text-xs">${it.id}</td>
+    <td class="px-4 py-3 font-medium">${it.title}</td>
+    <td class="px-4 py-3 text-txt-secondary">${it.category}</td>
+    <td class="px-4 py-3">${enfChip(it.enforce)}</td>
+    <td class="px-4 py-3 text-center">${badge(it.status)}</td></tr>`;});
+}
+
+// ---- Drawer ----
+let curDrawerItem=null;
+async function openDrawer(id){
+  const it=await api('/api/items/'+id);
+  curDrawerItem=it;
+  const s=STC[it.status]||STC.unchecked;
+  const hist=(it.history||[]).map(h=>`<div class="flex items-center justify-between text-xs py-2 border-b border-border last:border-0">
+    <span class="font-mono text-txt-secondary">${(h.checked_at||'').replace('T',' ').replace('Z','')}</span>
+    <span>${{audit:'점검',remediation:'조치'}[h.run_type]||h.run_type} · Run#${h.run_id}</span>${badge(h.status)}</div>`).join('')||'<div class="text-xs text-txt-secondary">이력 없음</div>';
+  document.getElementById('drawer').innerHTML=`
+    <div class="h-[64px] border-b border-border flex items-center justify-between px-6 bg-base shrink-0">
+      <div><div class="text-xs font-mono text-txt-secondary mb-0.5">${it.id}</div><h2 class="text-base font-bold">${it.title}</h2></div>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-full hover:bg-border text-txt-secondary"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="flex-1 overflow-y-auto p-6 space-y-5">
+      ${it.applicable===false?`<div class="p-3 rounded-lg border" style="background:#F1F3F6;border-color:#E4EAF1;color:#334155"><i class="fa-solid fa-ban" style="color:#98A2B3"></i> <b>이 노드(${activeNodeName()})의 점검 대상이 아닙니다.</b> — 현재 연결된 노드에 <b>${it.domain_name||it.domain}</b> 도메인이 배정되지 않았습니다. 노드 관리에서 도메인을 배정하면 점검/조치가 활성화됩니다.</div>`:''}
+      <div class="flex gap-2 flex-wrap">
+        <span class="px-2.5 py-1 bg-base border border-border text-xs rounded-md font-medium">${it.category}</span>
+        ${enfBadge(it.enforce)}
+        <span class="px-2.5 py-1 text-xs rounded-md font-medium ${it.configurable?'bg-aolda-mist text-aolda-deep':'bg-base border border-border text-txt-secondary'}">${it.configurable?'🔧 값 조정 가능':'🔒 코드 고정'}</span>
+        <span class="px-2.5 py-1 text-xs rounded-md font-bold ${s.bg} ${s.c} border ${s.b}">${s.t}</span>
+      </div>
+      <section><h3 class="text-sm font-bold mb-2 flex items-center gap-2"><i class="fa-regular fa-file-lines text-aolda-primary"></i> 개요 및 요구사항</h3>
+        <div class="bg-base p-4 rounded-lg text-sm text-txt-secondary leading-relaxed border border-border">
+          <div class="mb-2"><b class="text-txt-primary">보안 요구사항:</b> ${it.requirement}</div>
+          <div class="mb-2"><b class="text-txt-primary">설명:</b> ${it.description}</div>
+          <div class="flex gap-2 text-xs mt-3"><span class="bg-white border border-border rounded px-2 py-0.5">근거: ${it.source}</span><span class="bg-white border border-border rounded px-2 py-0.5">참조: ${it.reference}</span></div>
+        </div></section>
+      <section><h3 class="text-sm font-bold mb-2 flex items-center gap-2"><i class="fa-solid fa-magnifying-glass text-aolda-primary"></i> 점검 방법 (CLI)</h3>
+        <div class="bg-terminal rounded-lg p-3 font-mono text-xs text-[#E4EAF1] overflow-x-auto whitespace-pre-wrap break-all">${it.check_command?('$ '+escapeHtml(it.check_command)):'<span class="text-[#94A3B8]"># 개별 점검 명령 준비 중 — 항목별 점검 실행 시 대상 노드에서 확인합니다.</span>'}</div>
+        ${it.check_command&&it.domain!=='OS'?'<div class="text-[11px] text-txt-secondary mt-1.5"><i class="fa-solid fa-circle-info"></i> 판정 계약: 종료코드 <b>0=양호</b> · <b>1=취약</b> · 그 외/도구없음=<b>진단불가</b>. 대상 노드에서 read-only 로 실행됩니다.</div>':''}
+        ${it.expected?`<div class="text-xs text-txt-secondary mt-2">판정 기준: <b class="text-txt-primary">${escapeHtml(it.expected)}</b></div>`:''}
+        ${it.actual?`<div class="text-xs mt-1">최근 점검값: <span class="font-mono ${s.c}">${escapeHtml(it.actual)}</span></div>`:''}
+      </section>
+      <section><h3 class="text-sm font-bold mb-2 flex items-center gap-2"><i class="fa-solid fa-wrench text-aolda-primary"></i> 조치 방식</h3>
+        <div class="bg-base p-4 rounded-lg text-sm text-txt-secondary border border-border">
+          <div class="mb-2">${it.remediation}</div>
+          <div class="text-xs font-mono bg-white border border-border rounded px-2 py-1 inline-block">${it.script_path}</div>
+          ${it.enforce==='gate'?'<div class="mt-2 text-xs text-status-unknown bg-status-unknownBg rounded px-2 py-1.5">🔒 기본 비활성 항목입니다. 조치 실행 시 게이트를 자동 해제하고 적용합니다. (전체 DROP·패치/재부팅·TLS 전환 등 고위험 게이트는 안전을 위해 별도 승인 유지)</div>':''}
+          ${it.enforce==='audit'?'<div class="mt-2 text-xs text-txt-secondary bg-base border border-border rounded px-2 py-1.5">🔍 이 항목은 장비 특성상 자동 조치가 아니라 점검만 지원합니다. 아래 AI 권장 조치를 참고해 수동 적용하세요.</div>':''}
+        </div></section>
+      ${it.enforce==='audit'?`<section><h3 class="text-sm font-bold mb-2 flex items-center gap-2"><i class="fa-solid fa-robot text-aolda-primary"></i> AI 권장 조치 <span class="text-[10px] bg-status-unknownBg text-status-unknown px-1.5 py-0.5 rounded font-medium">점검만 · 수동 가이드</span></h3>
+        <div class="bg-base p-3 rounded-lg border border-border">
+          <button onclick="loadReco('${it.id}')" class="w-full bg-white border border-aolda-primary text-aolda-primary hover:bg-aolda-mist text-sm font-medium py-2 rounded-lg flex items-center justify-center gap-2"><i class="fa-solid fa-robot"></i> 권장 조치 명령 추천 받기</button>
+          <div id="reco-out" class="mt-2"></div>
+        </div></section>`:''}
+      <section><h3 class="text-sm font-bold mb-2 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-aolda-primary"></i> 점검 이력</h3>
+        <div class="border border-border rounded-lg px-4 py-2">${hist}</div></section>
+    </div>
+    <div class="p-4 border-t border-border bg-base shrink-0 space-y-2">
+      ${it.applicable===false?`<div class="flex gap-2">
+        <button disabled class="flex-1 bg-base border border-border text-txt-secondary text-sm font-bold py-2.5 rounded-[8px] opacity-60 cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-ban"></i> 이 노드 점검 대상 아님</button>
+      </div>`:`<div class="flex gap-2">
+        <button onclick="startItemRun('audit','${it.id}')" class="flex-1 bg-white border border-aolda-primary text-aolda-primary hover:bg-aolda-mist text-sm font-bold py-2.5 rounded-[8px] transition flex items-center justify-center gap-2"><i class="fa-solid fa-magnifying-glass"></i> 이 항목 점검</button>
+        ${it.enforce==='audit'
+          ? '<button disabled title="장비 특성상 점검만 지원" class="flex-1 bg-base border border-border text-txt-secondary text-sm font-bold py-2.5 rounded-[8px] opacity-60 cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-hand"></i> 점검만 지원</button>'
+          : `<button onclick="confirmRemediate('${it.id}')" class="flex-1 bg-aolda-primary hover:bg-aolda-deep text-white text-sm font-bold py-2.5 rounded-[8px] transition flex items-center justify-center gap-2"><i class="fa-solid fa-wrench"></i> 이 항목 조치</button>`}
+      </div>`}
+      <button onclick="openScope('remediation')" class="w-full bg-base border border-border text-txt-secondary hover:bg-border text-xs font-medium py-2 rounded-[8px] transition flex items-center justify-center gap-2"><i class="fa-solid fa-layer-group"></i> 전체·도메인 조치 실행</button>
+    </div>`;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-ov').classList.add('open');
+}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawer-ov').classList.remove('open');}
+async function loadReco(id){
+  const out=document.getElementById('reco-out');out.innerHTML='<div class="text-xs text-txt-secondary py-2"><i class="fa-solid fa-spinner fa-spin"></i> AI가 권장 조치를 생성 중...</div>';
+  const r=await api('/api/items/'+id+'/recommend',{method:'POST'});
+  const badgeSrc=r.source==='claude'?'<span class="text-[10px] bg-aolda-mist text-aolda-deep px-1.5 py-0.5 rounded">Claude 생성</span>':'<span class="text-[10px] bg-status-pendingBg text-txt-secondary px-1.5 py-0.5 rounded">규칙형(오프라인)</span>';
+  out.innerHTML=`<div class="text-xs text-txt-secondary mb-2">${badgeSrc} ${r.summary||''}</div>
+    <div class="bg-terminal rounded-lg p-3 font-mono text-[11px] text-[#E4EAF1] overflow-x-auto whitespace-pre-wrap">${(r.commands||[]).join('\n').replace(/</g,'&lt;')}</div>
+    ${r.note?`<div class="text-[11px] text-txt-secondary mt-1">${r.note}</div>`:''}`;
+}
+
+// ---- Confirm / Remediate ----
+let pendingItem=null;   // null=전체, 아니면 항목 id
+function domTag(domKey){const d=(CFG.domains||[]).find(x=>x.key===domKey);return d?d.tag:null;}
+function domRole(domKey){const d=(CFG.domains||[]).find(x=>x.key===domKey);return d?(d.role||d.tag):null;}
+// 현재 연결된 노드명 (없으면 안내 문구)
+function activeNodeName(){return (CFG.active_node&&CFG.active_node.name)||'현재노드';}
+// 표시용 실행 명령: 정적 .ini 대신 --limit <활성노드> 로 "현재 연결 노드에 role 실행"을 표기
+function playCmd(apply,tag){return 'ansible-playbook security-policy-2026.yml --limit '+activeNodeName()+(tag?(' --tags '+tag):'')+' -e "apply_policy='+(apply?'true':'false')+'"';}
+function confirmRemediate(itemId){pendingItem=itemId||null;pendingDomain=null;
+  const t=document.getElementById('confirm-target');
+  const cmdEl=document.getElementById('confirm-cmd');
+  if(pendingItem){
+    const it=(curDrawerItem&&curDrawerItem.id===pendingItem)?curDrawerItem:null;
+    const dk=it?it.domain:null; const tag=domTag(dk); const role=domRole(dk);
+    const dName=((CFG.domains||[]).find(d=>d.key===dk)||{}).name||dk||'-';
+    const gateNote=(it&&it.enforce==='gate')?' · 🔒 게이트 자동 해제':'';
+    if(t)t.innerHTML=`⚠ 이 항목(<b>${pendingItem}</b>)을 조치하면 <b>${dName} 도메인 전체</b>가 해당 role(<b>${role||'-'}</b>)로 <b>${activeNodeName()}</b> 노드에 일괄 조치됩니다.${gateNote}`;
+    if(cmdEl)cmdEl.textContent=`$ ${playCmd(true,tag||'os')}`;
+  }else{
+    if(t)t.textContent=`대상: 전체 항목 (${activeNodeName()} 노드에 모든 도메인 role 일괄 적용)`;
+    if(cmdEl)cmdEl.textContent=`$ ${playCmd(true,null)}`;
+  }
+  document.getElementById('confirm-chk').checked=false;document.getElementById('confirm-btn').disabled=true;document.getElementById('confirm-ov').classList.add('open');}
+function closeConfirm(){document.getElementById('confirm-ov').classList.remove('open');}
+function doRemediate(){closeConfirm();closeDrawer();startItemRun('remediation',pendingItem,pendingDomain);}
+
+// ---- Scope(도메인) 선택 모달 : 점검/조치 공통 (2단계: 선택 → 명령 미리보기 → 실행) ----
+let scopeType='audit', pendingDomain=null, scopeSel=null;
+function openScope(type){
+  scopeType=type; pendingDomain=null; scopeSel=null;
+  const isAudit=type==='audit';
+  document.getElementById('scope-icon').className=isAudit?'fa-solid fa-magnifying-glass text-aolda-primary':'fa-solid fa-wrench text-status-vuln';
+  document.getElementById('scope-title').textContent=isAudit?'보안 점검 대상 선택':'보안 조치 대상 선택';
+  document.getElementById('scope-desc').innerHTML=isAudit
+    ?'범위를 선택하면 실행 명령이 표시됩니다. 확인 후 <b>실행</b>을 누르세요. (점검은 인프라 변경 없음)'
+    :'범위를 선택하면 실행 명령이 표시됩니다. <b>실행</b> → 조치 확인 창으로 이어집니다.';
+  document.getElementById('scope-cmd').textContent='범위를 선택하세요.';
+  document.getElementById('scope-run-btn').disabled=true;
+  const g=document.getElementById('scope-domains');g.innerHTML='';
+  const adoms=activeDomains();
+  (CFG.domains||[]).forEach(d=>{const applic=adoms.includes(d.key);
+    g.innerHTML+=applic
+      ? `<button data-k="${d.key}" onclick="selectScope('${d.key}')" class="scope-dom px-2 py-2 rounded-lg text-xs font-medium border border-border bg-base hover:bg-aolda-mist hover:border-aolda-primary transition">${d.name}</button>`
+      : `<button disabled title="이 노드의 점검 대상 아님" class="px-2 py-2 rounded-lg text-xs font-medium border border-border bg-base text-txt-secondary opacity-50 cursor-not-allowed">🚫 ${d.name}</button>`;});
+  document.getElementById('scope-all-btn').classList.remove('ring-2','ring-white');
+  document.getElementById('scope-ov').classList.add('open');
+}
+function closeScope(){document.getElementById('scope-ov').classList.remove('open');}
+function selectScope(domainKey){
+  scopeSel=domainKey;  // '' = 전체, 'CEPH' 등
+  const tag=domainKey?domTag(domainKey):null;
+  document.getElementById('scope-cmd').textContent='$ '+playCmd(scopeType!=='audit',tag);
+  document.getElementById('scope-run-btn').disabled=false;
+  // 선택 하이라이트
+  document.querySelectorAll('.scope-dom').forEach(b=>b.classList.toggle('!bg-aolda-primary',b.dataset.k===domainKey)|b.classList.toggle('!text-white',b.dataset.k===domainKey));
+  const allb=document.getElementById('scope-all-btn');allb.classList.toggle('ring-2',domainKey==='');allb.classList.toggle('ring-aolda-sky',domainKey==='');
+}
+function runScope(){
+  if(scopeSel===null)return;
+  const dom=scopeSel||null; closeScope();
+  if(scopeType==='audit'){ startItemRun('audit',null,dom); }
+  else { confirmRemediateScope(dom); }
+}
+function confirmRemediateScope(domainKey){
+  pendingItem=null; pendingDomain=domainKey;
+  const t=document.getElementById('confirm-target'), cmdEl=document.getElementById('confirm-cmd');
+  if(domainKey){
+    const dName=((CFG.domains||[]).find(d=>d.key===domainKey)||{}).name||domainKey;
+    if(t)t.textContent=`대상: ${dName} 도메인 · ${activeNodeName()} 노드 (해당 role만 일괄 적용)`;
+    if(cmdEl)cmdEl.textContent=`$ ${playCmd(true,domTag(domainKey))}`;
+  }else{
+    if(t)t.textContent=`대상: 전체 항목 (${activeNodeName()} 노드에 모든 도메인 role 일괄 적용)`;
+    if(cmdEl)cmdEl.textContent=`$ ${playCmd(true,null)}`;
+  }
+  document.getElementById('confirm-chk').checked=false;document.getElementById('confirm-btn').disabled=true;document.getElementById('confirm-ov').classList.add('open');
+}
+
+// ---- Run stream (SSE) ----
+const RUNMETA={audit:{title:'보안 점검 (Audit)',cls:'text-aolda-primary'},
+  remediation:{title:'보안 조치 (Remediation)',cls:'text-status-vuln'}};
+// 유형+도메인 → 표시 명령 (현재 연결 노드 기준)
+function runCmdText(type,domain){
+  return playCmd(type==='remediation',domain?domTag(domain):null);
+}
+// ===== 전역 실행 락 (동시에 하나의 명령만) =====
+let RUN_ACTIVE=false;
+function runLabel(type){return {audit:'보안 점검',remediation:'보안 조치'}[type]||type;}
+function showRunBanner(text){
+  const b=document.getElementById('run-banner');if(!b)return;
+  document.getElementById('run-banner-text').textContent=text;
+  b.classList.remove('hidden');
+}
+function hideRunBanner(){const b=document.getElementById('run-banner');if(b)b.classList.add('hidden');}
+// 다른 탭/세션 실행 여부 반영(서버 상태)
+async function updateRunBannerFromServer(){
+  try{const s=await api('/api/run-status');
+    if(RUN_ACTIVE)return;               // 내 탭이 실행 중이면 내 배너 유지
+    if(s.busy&&s.current){
+      showRunBanner(`다른 세션에서 실행 중: ${s.current.kind} · 노드 ${s.current.node} · ${s.current.scope}`);
+    }else hideRunBanner();
+  }catch(e){}
+}
+function startRun(type){startItemRun(type,null);}
+async function stopRun(){
+  const btn=document.getElementById('console-stop');if(btn){btn.disabled=true;btn.classList.add('opacity-60');}
+  try{await fetch('/api/run/stop',{method:'POST'});toast('실행 중지를 요청했습니다...');}catch(e){}
+}
+// 실행 전 대상 노드에 해당 도메인 서비스 존재 확인 → 없으면 계속 여부 확인
+async function preflightPresence(type,itemId,domain){
+  let res;try{res=await fetch('/api/domain-presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item_id:itemId||null,domain:domain||null})}).then(r=>r.json());}catch(e){return true;}
+  if(res&&res.checked&&res.missing&&res.missing.length){
+    return await confirmModal(`${res.missing.join(', ')} 도메인이 이 노드(${res.node})에 존재한다고 확인되지 않습니다.\n계속 진행하시겠습니까?`,{title:'도메인 존재 미확인',okText:'계속 진행',danger:false});
+  }
+  return true;
+}
+// type: audit|remediation, itemId: null(전체) 또는 항목 id, domain: null(전체) 또는 도메인 키
+async function startItemRun(type,itemId,domain){
+  if(RUN_ACTIVE){toast('이미 다른 작업이 실행 중입니다. 완료 후 다시 시도하세요.');navigate('console');return;}
+  // 연결 상태 게이트: '연결 확인(verified)' 노드에서만 점검/조치 허용
+  const an=CFG.active_node||{};
+  if(an.health_status!=='verified'){
+    const go=await confirmModal(
+      `현재 노드 <b>${escapeHtml(an.name||'-')}</b> 의 연결 상태가 <b>'연결 확인'</b>이 아닙니다.\n`+
+      `점검·조치는 연결 상태가 확인된 노드에서만 수행할 수 있습니다.\n\n`+
+      `노드 관리로 이동해 '연결테스트'를 실행하시겠습니까?`,
+      {title:'연결 상태 확인 필요',okText:'노드 관리로 이동',danger:false});
+    if(go)navigate('nodes');
+    return;
+  }
+  if(!await preflightPresence(type,itemId,domain))return;   // 도메인 존재 미확인 시 사용자 취소 가능
+  navigate('console');
+  const M=RUNMETA[type];
+  const dName=domain?((CFG.domains||[]).find(d=>d.key===domain)||{}).name||domain:'';
+  const dTag=domain?domTag(domain):'';
+  const scopeLabel=itemId?` · <span class="text-txt-secondary text-sm">${itemId} 항목</span>`:(domain?` · <span class="text-txt-secondary text-sm">${dName} 도메인</span>`:'');
+  document.getElementById('console-title').innerHTML=`실행 콘솔 · <span class="${M.cls}">${M.title}</span>${scopeLabel}`;
+  const cmd=itemId?`대상 노드 ${activeNodeName()} · 항목 ${itemId} 개별 점검`:runCmdText(type,domain);
+  document.getElementById('console-cmd').textContent=itemId?cmd:('$ '+cmd);
+  document.getElementById('console-report').classList.add('hidden');
+  const willReport=(type==='remediation')||(type==='audit'&&!itemId);   // 전체·도메인 점검·모든 조치는 보고서 생성
+  const term=document.getElementById('terminal');term.innerHTML='';
+  const st=document.getElementById('console-status');
+  st.innerHTML='<span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60" style="background:#3D7EBB"></span><span class="relative inline-flex rounded-full h-3 w-3" style="background:#2B5C8F"></span></span> <span class="font-bold" style="color:#2B5C8F">Running...</span>';
+  // 실행 시작 — 락 설정 + 배너
+  RUN_ACTIVE=true;
+  const scopeTxt=itemId?`항목 ${itemId}`:(domain?`${dName} 도메인`:'전체');
+  showRunBanner(`실행 중: ${runLabel(type)} · 노드 ${activeNodeName()} · ${scopeTxt}`);
+  const stopBtn=document.getElementById('console-stop');if(stopBtn){stopBtn.classList.remove('hidden','opacity-60');stopBtn.classList.add('flex');stopBtn.disabled=false;}
+  const endRun=()=>{RUN_ACTIVE=false;hideRunBanner();const b=document.getElementById('console-stop');if(b){b.classList.add('hidden');b.classList.remove('flex');}};
+  let ep={audit:'/api/audit/stream',remediation:'/api/remediate/stream'}[type];
+  if(itemId)ep={audit:`/api/audit/item/${itemId}/stream`,remediation:`/api/remediate/item/${itemId}/stream`}[type];
+  else if(domain)ep+=`?domain=${encodeURIComponent(domain)}`;
+  const es=new EventSource(ep);
+  es.onmessage=(e)=>{const line=JSON.parse(e.data).line;
+    if(line==='__BUSY__'){es.close();endRun();
+      st.innerHTML='<i class="fa-solid fa-ban" style="color:#E8A13C"></i> <span class="font-bold" style="color:#E8A13C">차단됨</span>';
+      toast('다른 작업이 실행 중이라 시작할 수 없습니다.');updateRunBannerFromServer();return;}
+    if(line.startsWith('__STOPPED__')){es.close();endRun();
+      st.innerHTML='<i class="fa-solid fa-circle-stop" style="color:#E8A13C"></i> <span class="font-bold" style="color:#B4740F">중지됨</span>';
+      toast('실행이 중지되었습니다.');loadDashboard();loadNotifications();return;}
+    if(line.startsWith('__ERROR__')){es.close();endRun();const rid=line.replace('__ERROR__','');
+      st.innerHTML='<i class="fa-solid fa-circle-exclamation" style="color:#E5484D"></i> <span class="font-bold" style="color:#E5484D">실패</span>';
+      const eb=document.createElement('div');eb.className='mt-2 px-3 py-2 rounded bg-[#3B1D1F] text-[#FCA5A5] text-xs border border-[#7F1D1D]';
+      eb.textContent='⚠ 실행 중 오류가 발생했습니다. 위 로그를 확인하세요. (대시보드는 변경되지 않았습니다)';
+      term.appendChild(eb);term.scrollTop=term.scrollHeight;
+      showReportButtons(rid);toast('실행 실패 — 로그를 확인하세요');loadNotifications();return;}
+    if(line.startsWith('__DONE__')){lastReportRunId=line.replace('__DONE__','');es.close();endRun();
+      st.innerHTML='<i class="fa-solid fa-check" style="color:#27A567"></i> <span class="font-bold" style="color:#1E2B3C">완료</span>';
+      if(willReport)showReportButtons(lastReportRunId);
+      toast(type==='audit'?'점검 완료 — 대시보드에 반영되었습니다':type==='remediation'?'조치 완료 — 보고서가 생성되었습니다':'취약점 주입 완료 — [점검]을 실행해 확인하세요');
+      loadDashboard();loadNotifications();return;}
+    const div=document.createElement('div');div.className='mb-0.5';
+    if(line.startsWith('[오류]')||line.includes('실패'))div.className+=' text-[#FCA5A5] font-bold';
+    if(line.includes('[취약]'))div.className+=' text-[#FCA5A5]';
+    else if(line.startsWith('changed:'))div.className+=' text-[#FBBF24]';
+    else if(line.includes('[양호]')||line.startsWith('ok:')||line.startsWith('PLAY')||line.includes('==='))div.className+=' text-[#86EFAC]';
+    else if(line.startsWith('$')||line.startsWith('['))div.className+=' text-[#93C5FD]';
+    else if(line.startsWith('    →')||line.startsWith('TASK'))div.className+=' text-[#94A3B8]';
+    div.textContent=line;term.appendChild(div);term.scrollTop=term.scrollHeight;};
+  es.onerror=()=>{es.close();endRun();};
+}
+async function showReportButtons(runId){
+  const runs=await api('/api/runs');const run=runs.find(r=>String(r.id)===String(runId));
+  const box=document.getElementById('console-report');const wrap=document.getElementById('console-report-wrap');
+  if(!run||!run.reports||!run.reports.length){box.classList.add('hidden');return;}
+  wrap.innerHTML=run.reports.map(rp=>{
+    if(rp.kind==='summary_html')return `<button onclick="window.open('/api/reports/${rp.id}','_blank')" class="flex-1 bg-aolda-primary hover:bg-aolda-deep text-white text-sm font-bold py-2.5 rounded-[8px] flex items-center justify-center gap-2"><i class="fa-solid fa-chart-column"></i> 요약 보고서</button>
+      <a href="/api/reports/${rp.id}?download=1" class="px-3 py-2.5 bg-base border border-border rounded-[8px] text-txt-secondary hover:bg-border flex items-center" title="HTML 다운로드"><i class="fa-solid fa-download"></i></a>`;
+    if(rp.kind==='log')return `<button onclick="viewLog(${rp.id})" class="flex-1 bg-txt-primary hover:opacity-90 text-white text-sm font-bold py-2.5 rounded-[8px] flex items-center justify-center gap-2"><i class="fa-solid fa-terminal"></i> 실행 로그</button>
+      <a href="/api/reports/${rp.id}?download=1" class="px-3 py-2.5 bg-base border border-border rounded-[8px] text-txt-secondary hover:bg-border flex items-center" title="로그 다운로드"><i class="fa-solid fa-download"></i></a>`;
+    return `<button onclick="window.open('/api/reports/${rp.id}','_blank')" class="flex-1 bg-white border border-aolda-primary text-aolda-primary hover:bg-aolda-mist text-sm font-bold py-2.5 rounded-[8px] flex items-center justify-center gap-2"><i class="fa-brands fa-markdown"></i> 정책 보고서(MD)</button>
+      <a href="/api/reports/${rp.id}?download=1" class="px-3 py-2.5 bg-base border border-border rounded-[8px] text-txt-secondary hover:bg-border flex items-center" title=".md 다운로드"><i class="fa-solid fa-download"></i></a>`;
+  }).join('');
+  box.classList.remove('hidden');
+}
+async function viewLog(reportId){
+  const res=await fetch('/api/reports/'+reportId);const txt=await res.text();
+  curDoc={txt,kind:'log',v:reportId};
+  document.getElementById('doc-title').textContent='실행 로그';
+  const body=document.getElementById('doc-body');
+  docZoomLv=100;body.style.fontSize='13px';document.getElementById('doc-zoom').textContent='100%';
+  body.className='flex-1 min-h-0 overflow-auto';body.style.background='#0F1720';
+  const lines=txt.split('\n');const gutter=lines.map((_,i)=>i+1).join('\n');
+  body.innerHTML=`<div class="code-view" style="background:#0F1720;color:#E2E8F0"><div class="code-gutter">${gutter}</div><pre style="color:#E2E8F0;background:#0F1720">${escapeHtml(txt)}</pre></div>`;
+  document.getElementById('doc-ov').classList.add('open');
+}
+
+// ---- Nodes ----
+let editNodeId=null;
+async function viewInfraInventory(){
+  const txt=await fetch('/api/infra-inventory').then(r=>r.text());
+  document.getElementById('doc-title').textContent='통합 인프라 인벤토리 (aolda-infra-2026.ini)';
+  const body=document.getElementById('doc-body');
+  docZoomLv=100;body.style.fontSize='13px';document.getElementById('doc-zoom').textContent='100%';
+  body.className='flex-1 min-h-0 overflow-auto';body.style.background='#0F1720';
+  const lines=txt.split('\n');const gutter=lines.map((_,i)=>i+1).join('\n');
+  curDoc={txt,kind:'infra',v:''};
+  body.innerHTML=`<div class="code-view" style="background:#0F1720;color:#E2E8F0"><div class="code-gutter">${gutter}</div><pre style="color:#E2E8F0;background:#0F1720">${escapeHtml(txt)}</pre></div>`;
+  document.getElementById('doc-ov').classList.add('open');
+}
+async function loadGroups(){
+  let data;try{data=await api('/api/node-groups');}catch(e){return;}
+  const box=document.getElementById('group-chips');if(!box)return;
+  const gs=(data&&data.groups)||[];
+  box.innerHTML=gs.map(g=>{
+    const cnt=g.count||0;
+    const canDel=cnt===0;
+    return `<span class="inline-flex items-center gap-2 border border-border rounded-full pl-3 pr-1.5 py-1 text-xs bg-base">
+      <span class="font-medium text-txt-primary">${g.name}</span>
+      <span class="text-[10px] text-txt-secondary">${cnt}개 노드</span>
+      <button onclick="delGroup('${g.name.replace(/'/g,"\\'")}',${cnt})" title="${canDel?'그룹 삭제':'사용 중이라 삭제 불가'}"
+        class="w-5 h-5 rounded-full flex items-center justify-center ${canDel?'text-status-vuln hover:bg-red-50':'text-txt-secondary opacity-40 cursor-not-allowed'}">
+        <i class="fa-solid fa-xmark text-[11px]"></i></button></span>`;
+  }).join('')||'<span class="text-xs text-txt-secondary">그룹이 없습니다.</span>';
+}
+async function addGroup(){
+  const inp=document.getElementById('new-group-name');const name=(inp.value||'').trim();
+  if(!name){toast('그룹명을 입력하세요');return;}
+  try{
+    const r=await fetch('/api/node-groups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+    if(!r.ok){const e=await r.json().catch(()=>({}));toast(e.error||'그룹 추가 실패');return;}
+    const d=await r.json();inp.value='';
+    if(window.CFG)CFG.node_groups=d.groups||CFG.node_groups;
+    toast(`그룹 '${name}' 추가됨`);loadGroups();
+  }catch(e){toast('그룹 추가 실패');}
+}
+async function delGroup(name,cnt){
+  if(cnt>0){toast(`'${name}' 그룹을 사용 중인 노드가 ${cnt}개 있어 삭제할 수 없습니다`);return;}
+  const ok=await confirmModal(`'${name}' 그룹을 삭제하시겠습니까?`,{title:'그룹 삭제',okText:'삭제'});
+  if(!ok)return;
+  try{
+    const r=await fetch('/api/node-groups/'+encodeURIComponent(name),{method:'DELETE'});
+    if(!r.ok){const e=await r.json().catch(()=>({}));toast(e.error||'삭제 실패');return;}
+    const d=await r.json();
+    if(window.CFG)CFG.node_groups=d.groups||CFG.node_groups;
+    toast(`그룹 '${name}' 삭제됨`);loadGroups();
+  }catch(e){toast('삭제 실패');}
+}
+async function loadNodes(){
+  loadGroups();
+  const ns=await api('/api/nodes');const tb=document.getElementById('nodes-tbody');tb.innerHTML='';
+  if(!ns.length)tb.innerHTML='<tr><td colspan="8" class="px-4 py-8 text-center text-txt-secondary">등록된 노드가 없습니다.</td></tr>';
+  ns.forEach(n=>{tb.innerHTML+=`<tr class="hover:bg-base">
+    <td class="px-4 py-3"><span class="px-2 py-0.5 bg-aolda-mist text-aolda-deep rounded text-xs">${n.group_name}</span></td>
+    <td class="px-4 py-3 font-medium">${n.name}</td><td class="px-4 py-3 font-mono text-xs">${n.host}:${n.ssh_port}</td>
+    <td class="px-4 py-3">${n.ssh_user||'-'}</td>
+    <td class="px-4 py-3"><div class="flex flex-wrap gap-1 max-w-[220px]">${(n.domains||[]).map(d=>`<span class="text-[10px] bg-base border border-border rounded px-1.5 py-0.5 text-txt-secondary">${d}</span>`).join('')||'<span class="text-[10px] text-txt-secondary">-</span>'}</div></td>
+    <td class="px-4 py-3">${n.auth_type==='key'?'<span class="text-status-good">SSH 키</span>':'<span class="text-txt-secondary">패스워드 🔒</span>'}</td>
+    <td class="px-4 py-3 text-center">${healthBadge(n.health_status)}</td>
+    <td class="px-4 py-3 text-center whitespace-nowrap">
+      <button onclick="testNode(${n.id},'${n.name}')" class="text-aolda-primary hover:underline text-xs mr-2">연결테스트</button>
+      <button onclick='editNode(${JSON.stringify(n)})' class="text-txt-secondary hover:underline text-xs mr-2">수정</button>
+      <button onclick="delNode(${n.id})" class="text-status-vuln hover:underline text-xs">삭제</button></td></tr>`;});
+}
+function healthBadge(s){
+  const M={
+    verified:['연결 확인','bg-status-goodBg text-status-good','fa-circle-check'],
+    failed:['연결 실패','bg-status-vulnBg text-status-vuln','fa-circle-xmark'],
+    unchecked:['점검 안 됨','bg-status-unknownBg text-status-unknown','fa-circle-question']};
+  const [t,c,ic]=M[s]||M.unchecked;
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${c}"><i class="fa-solid ${ic} text-[10px]"></i> ${t}</span>`;
+}
+function nodeAuthToggle(){const a=document.getElementById('nf-auth').value;
+  document.getElementById('nf-key-wrap').classList.toggle('hidden',a!=='key');
+  document.getElementById('nf-pw-wrap').classList.toggle('hidden',a!=='password');}
+function fillGroupSelect(sel){
+  const groups=(CFG.node_groups||['os_nodes']);
+  const el=document.getElementById('nf-group-sel');
+  el.innerHTML=groups.map(g=>`<option value="${g}" ${g===sel?'selected':''}>${g}</option>`).join('')
+    +`<option value="__custom__">+ 직접 입력(새 그룹 추가)</option>`;
+  nodeGroupToggle();}
+function nodeGroupToggle(){const sel=document.getElementById('nf-group-sel');const custom=sel.value==='__custom__';
+  const inp=document.getElementById('nf-group');inp.classList.toggle('hidden',!custom);
+  if(!custom)inp.value=sel.value; else if(inp.value==='os_nodes')inp.value='';}
+const DOMAIN_LIST=[['OS','공통 OS'],['NET','네트워크'],['KVM','KVM'],['CEPH','Ceph'],['STG','Storage'],['OSP','OpenStack'],['DB','DB'],['DKR','Docker'],['K8S','K8s']];
+function renderDomainChecks(selected){
+  const sel=new Set(selected||['OS']);
+  document.getElementById('nf-domains').innerHTML=DOMAIN_LIST.map(([k,label])=>`
+    <label class="flex items-center gap-1.5 text-xs border border-border rounded-lg px-2 py-1.5 cursor-pointer hover:bg-base">
+      <input type="checkbox" value="${k}" ${sel.has(k)?'checked':''} class="nf-dom-chk"> ${label}</label>`).join('');
+}
+function selectedDomains(){return [...document.querySelectorAll('.nf-dom-chk:checked')].map(c=>c.value);}
+function openNodeModal(){editNodeId=null;document.getElementById('node-modal-title').textContent='노드 추가';
+  ['nf-name','nf-host','nf-user','nf-key','nf-pw'].forEach(i=>document.getElementById(i).value='');
+  fillGroupSelect('os_nodes');document.getElementById('nf-port').value='22';
+  document.getElementById('nf-auth').value='key';nodeAuthToggle();renderDomainChecks(['OS']);document.getElementById('node-ov').classList.add('open');}
+function editNode(n){editNodeId=n.id;document.getElementById('node-modal-title').textContent='노드 수정';
+  fillGroupSelect(n.group_name);document.getElementById('nf-name').value=n.name;
+  document.getElementById('nf-host').value=n.host;document.getElementById('nf-port').value=n.ssh_port;
+  document.getElementById('nf-user').value=n.ssh_user||'';document.getElementById('nf-auth').value=n.auth_type;
+  document.getElementById('nf-key').value=n.key_path||'';document.getElementById('nf-pw').value='';
+  renderDomainChecks(n.domains||['OS']);
+  nodeAuthToggle();document.getElementById('node-ov').classList.add('open');}
+function closeNodeModal(){document.getElementById('node-ov').classList.remove('open');}
+async function saveNode(){
+  const doms=selectedDomains();
+  if(!doms.length){toast('점검 대상 도메인을 하나 이상 선택하세요');return;}
+  const body={group_name:val('nf-group'),name:val('nf-name'),host:val('nf-host'),ssh_port:val('nf-port'),
+    ssh_user:val('nf-user'),auth_type:val('nf-auth'),key_path:val('nf-key'),password:val('nf-pw'),domains:doms,enabled:true};
+  const isNew=!editNodeId;
+  const opt={method:editNodeId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  const resp=await fetch('/api/nodes'+(editNodeId?'/'+editNodeId:''),opt);
+  closeNodeModal();await loadConfig();
+  if(isNew){
+    let nid=null;try{nid=(await resp.clone().json()).id;}catch(e){}
+    toast('노드 등록됨 · 연결 테스트를 실행합니다…');
+    if(nid){await testNode(nid,body.name,true);}  // 신규 등록 시 연결 테스트 강제
+  }else{toast('노드 저장됨');}
+  loadNodes();loadNotifications();}
+function val(id){return document.getElementById(id).value;}
+async function delNode(id){if(!await confirmModal('이 노드를 삭제할까요?',{title:'노드 삭제',okText:'삭제'}))return;await fetch('/api/nodes/'+id,{method:'DELETE'});toast('삭제됨');await loadConfig();loadNodes();}
+async function testNode(id,name,silentStart){
+  if(!silentStart)toast((name||'노드')+' 연결 테스트 중...');
+  let r={};try{r=await fetch('/api/nodes/'+id+'/test',{method:'POST'}).then(x=>x.json());}catch(e){r={ok:false};}
+  toast((name||'노드')+(r.ok?' 연결 성공 (활성 확인됨)':' 연결 실패 — 자격증명/네트워크를 확인하세요'));
+  loadNodes();
+  return r;}
+
+// ---- Policy ----
+let ingestCandidate=null;
+async function loadPolicy(){
+  const p=await api('/api/policy');const sel=document.getElementById('policy-select');
+  sel.innerHTML=p.versions.map(v=>`<option ${v===p.active?'selected':''}>${v}</option>`).join('');
+  document.getElementById('policy-clauses').textContent=`분류 ${p.clauses.length}개 · 항목 ${p.item_count}개`;
+  const pk=document.getElementById('policy-packs');
+  if(pk){pk.innerHTML=(p.packs||[]).map(x=>`
+    <div class="flex items-center justify-between gap-3 py-2.5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2"><span class="font-mono font-bold text-sm">${x.version}</span>
+          ${x.active?'<span class="px-1.5 py-0.5 bg-status-goodBg text-status-good text-[10px] rounded font-bold">활성</span>':''}
+          <span class="text-xs text-txt-secondary">항목 ${x.item_count}개</span></div>
+        <div class="text-xs text-txt-secondary truncate">${x.title||''}</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        ${x.active?'':`<button onclick="switchPolicyV('${x.version}')" class="text-xs bg-aolda-primary text-white rounded-lg px-2.5 py-1 hover:bg-aolda-deep">전환</button>`}
+        <button onclick="renamePolicy('${x.version}','${(x.title||'').replace(/'/g,"\\'")}')" class="text-xs bg-base border border-border rounded-lg px-2.5 py-1 hover:bg-border"><i class="fa-solid fa-pen"></i> 수정</button>
+        <button onclick="deletePolicy('${x.version}')" class="text-xs bg-status-vulnBg text-status-vuln border border-[#FAD4D5] rounded-lg px-2.5 py-1 hover:bg-[#FAD4D5] ${x.active?'opacity-40 cursor-not-allowed':''}" ${x.active?'disabled':''}><i class="fa-solid fa-trash"></i> 삭제</button>
+      </div>
+    </div>`).join('');}
+}
+// 관리자 패스워드 마스킹 입력(게이트) — Promise<string|null>
+let _pwGateResolver=null;
+function askAdminPw(msg){
+  return new Promise(res=>{
+    _pwGateResolver=res;
+    document.getElementById('pwgate-msg').textContent=msg||'관리자 패스워드를 입력하세요.';
+    const inp=document.getElementById('pwgate-input');inp.value='';
+    document.getElementById('pwgate-ov').classList.add('open');
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+function pwGateResolve(val){
+  document.getElementById('pwgate-ov').classList.remove('open');
+  const r=_pwGateResolver;_pwGateResolver=null;
+  if(r)r(val);   // 취소/닫기 → null, 확인 → 입력값(빈 문자열 포함)
+}
+// 공용 확인 모달 (네이티브 confirm 대체) → Promise<bool>
+let _cfResolver=null;
+function confirmModal(msg,opt){
+  opt=opt||{};
+  return new Promise(res=>{
+    _cfResolver=res;
+    document.getElementById('cf-title').textContent=opt.title||'확인';
+    document.getElementById('cf-msg').innerHTML=msg||'계속할까요?';
+    const ok=document.getElementById('cf-ok');ok.textContent=opt.okText||'확인';
+    ok.style.background=opt.danger===false?'#3D7EBB':'#E5484D';
+    document.getElementById('cf-icon').style.color=opt.danger===false?'#3D7EBB':'#E8A13C';
+    document.getElementById('cf-ov').classList.add('open');
+  });
+}
+function cfResolve(val){document.getElementById('cf-ov').classList.remove('open');const r=_cfResolver;_cfResolver=null;if(r)r(val);}
+// 공용 입력 모달 (네이티브 prompt 대체) → Promise<string|null>
+let _pmResolver=null;
+function promptModal(msg,def,title){
+  return new Promise(res=>{
+    _pmResolver=res;
+    document.getElementById('pm-title').textContent=title||'입력';
+    document.getElementById('pm-msg').textContent=msg||'';
+    const inp=document.getElementById('pm-input');inp.value=def||'';
+    document.getElementById('pm-ov').classList.add('open');
+    setTimeout(()=>{inp.focus();inp.select();},50);
+  });
+}
+function pmResolve(val){document.getElementById('pm-ov').classList.remove('open');const r=_pmResolver;_pmResolver=null;if(r)r(val);}
+async function switchPolicyV(v){
+  const pw=await askAdminPw('활성 정책 변경 — 관리자 패스워드를 입력하세요');if(pw===null)return;
+  const r=await fetch('/api/policy/switch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:v,password:pw})}).then(x=>x.json());
+  if(r.ok){toast('정책 '+v+' 활성화');loadPolicy();loadConfig();loadDashboard();loadNotifications();}else toast(r.error||'전환 실패');}
+async function renamePolicy(v,cur){
+  const title=await promptModal('새 제목을 입력하세요.',cur||'','정책 팩 제목 수정');if(title===null)return;
+  const pw=await askAdminPw('관리자 패스워드를 입력하세요');if(pw===null)return;
+  const r=await fetch('/api/policy/rename',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:v,title,password:pw})}).then(x=>x.json());
+  if(r.ok){toast('제목 수정됨');loadPolicy();}else toast(r.error||'수정 실패');}
+async function deletePolicy(v){
+  if(!await confirmModal(`정책 팩 ${v} 을(를) 삭제할까요? 정의서·플레이북 문서도 함께 삭제됩니다.`,{title:'정책 팩 삭제',okText:'삭제'}))return;
+  const pw=await askAdminPw('관리자 패스워드를 입력하세요');if(pw===null)return;
+  const r=await fetch('/api/policy/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:v,password:pw})}).then(x=>x.json());
+  if(r.ok){toast('정책 팩 '+v+' 삭제됨');loadPolicy();loadConfig();loadNotifications();}else toast(r.error||'삭제 실패');}
+async function switchPolicy(){const v=document.getElementById('policy-select').value;
+  const pw=await askAdminPw('활성 정책 변경 — 관리자 패스워드를 입력하세요');if(pw===null)return;
+  const r=await fetch('/api/policy/switch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:v,password:pw})}).then(x=>x.json());
+  if(r.ok){toast('정책 '+v+' 활성화');loadPolicy();loadConfig();loadDashboard();loadNotifications();}else toast(r.error||'전환 실패');}
+let ingestMd='',ingestYml='',ingestMap='';
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let curDoc={txt:'',kind:'definition',v:''},docZoomLv=100;
+async function viewPolicyDoc(kind){
+  const v=document.getElementById('policy-select')?.value||CFG.policy_version;
+  const res=await fetch('/api/policy/'+v+'/'+kind);const txt=await res.text();
+  curDoc={txt:(res.ok?txt:''),kind,v};
+  const label={definition:'보안 정의서',playbook:'마스터 플레이북',mapping:'매핑표'}[kind]||'문서';
+  document.getElementById('doc-title').textContent=label+' — '+v+(res.ok?'':' (없음)');
+  const body=document.getElementById('doc-body');
+  docZoomLv=100; body.style.fontSize='14px'; document.getElementById('doc-zoom').textContent='100%';
+  if(!res.ok){body.className='flex-1 min-h-0 overflow-auto p-6';body.style.background='#FFFFFF';body.innerHTML=`<div class="text-txt-secondary text-sm">문서가 없습니다.</div>`;}
+  else if(kind==='definition'||kind==='mapping'){
+    body.className='flex-1 min-h-0 overflow-auto';body.style.background='#FFFFFF';
+    body.innerHTML=`<div class="md-body">${window.marked?marked.parse(txt):('<pre>'+escapeHtml(txt)+'</pre>')}</div>`;
+  }else{
+    body.className='flex-1 min-h-0 overflow-auto';body.style.background='#0F1720';
+    const lines=txt.split('\n');
+    const gutter=lines.map((_,i)=>i+1).join('\n');
+    body.innerHTML=`<div class="code-view"><div class="code-gutter">${gutter}</div><pre><code class="language-yaml">${escapeHtml(txt)}</code></pre></div>`;
+    if(window.hljs){try{body.querySelectorAll('code').forEach(el=>hljs.highlightElement(el));}catch(e){}}
+  }
+  document.getElementById('doc-ov').classList.add('open');
+}
+function docZoom(dir){docZoomLv=Math.min(220,Math.max(60,docZoomLv+dir*10));
+  document.getElementById('doc-body').style.fontSize=(14*docZoomLv/100).toFixed(1)+'px';
+  document.getElementById('doc-zoom').textContent=docZoomLv+'%';}
+function docDownload(){
+  if(curDoc.kind==='log'){window.location.href='/api/reports/'+curDoc.v+'?download=1';return;}
+  if(!curDoc.txt){toast('다운로드할 문서가 없습니다');return;}
+  const ext=curDoc.kind==='definition'?'md':(curDoc.kind==='mapping'?'md':'yml');
+  const label=curDoc.kind==='definition'?'정의서':(curDoc.kind==='mapping'?'매핑표':'플레이북');
+  const fname=label+'_'+curDoc.v+'.'+ext;
+  const blob=new Blob([curDoc.txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();URL.revokeObjectURL(a.href);
+}
+function openAdminPw(){['pw-cur','pw-new','pw-new2'].forEach(i=>document.getElementById(i).value='');document.getElementById('adminpw-ov').classList.add('open');}
+async function changeAdminPw(){
+  const cur=val('pw-cur'),nw=val('pw-new'),nw2=val('pw-new2');
+  if(nw!==nw2){toast('새 패스워드가 일치하지 않습니다');return;}
+  if(nw.length<4){toast('새 패스워드는 4자 이상이어야 합니다');return;}
+  const r=await fetch('/api/admin/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:cur,new:nw})});
+  if(r.ok){toast('관리자 패스워드가 변경되었습니다');document.getElementById('adminpw-ov').classList.remove('open');}
+  else toast('변경 실패 — 현재 패스워드를 확인하세요');}
+async function doIngest(){
+  const version=val('ing-version');const mdF=document.getElementById('ing-md-file').files[0];const ymlF=document.getElementById('ing-yml-file').files[0];const mapF=document.getElementById('ing-map-file').files[0];
+  if(!version||!mdF||!ymlF||!mapF){toast('버전·정의서·플레이북·매핑표를 모두 지정하세요');return;}
+  const md=await mdF.text();const yml=await ymlF.text();const map=await mapF.text();
+  ingestMd=md;ingestYml=yml;ingestMap=map;
+  toast('변경 분석 중...');
+  const r=await fetch('/api/policy/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version,definition_md:md,master_yaml:yml,mapping_md:map})}).then(x=>x.json());
+  const box=document.getElementById('ingest-result');
+  if(r.error){box.className='';box.innerHTML=`<div class="text-status-vuln text-sm">오류: ${r.error}</div>`;box.classList.remove('hidden');return;}
+  ingestCandidate=r.candidate;const d=r.diff;
+  box.classList.remove('hidden');box.className='mt-3 border border-border rounded-lg p-4 bg-base space-y-2 text-sm';box.style.color='#1E2B3C';
+  box.innerHTML=`<div class="font-bold" style="color:#27A567"><i class="fa-solid fa-circle-check"></i> 변경 분석 완료 (v${version})</div>
+    <div style="color:#1E2B3C">총 조항 <b>${d.clause_total}</b> · 총 항목 <b>${d.item_total}</b></div>
+    <div style="color:#1E2B3C">➕ 신규 조항: ${d.clause_added.join(', ')||'없음'} ${r.meta.scaffold_clauses.length?`<span style="color:#E8A13C">(점검 로직 미작성: ${r.meta.scaffold_clauses.join(', ')})</span>`:''}</div>
+    <div style="color:#1E2B3C">➖ 삭제 조항: ${d.clause_removed.join(', ')||'없음'}</div>
+    <div style="color:#1E2B3C">🔧 기준값 변경 ${d.standard_value_changes.length}건: ${d.standard_value_changes.slice(0,6).map(c=>`${c.clause}.${c.key}: ${c.from}→${c.to}`).join(' / ')||'없음'}</div>
+    <button onclick="applyIngest()" class="mt-2 bg-aolda-primary hover:bg-aolda-deep text-white text-sm font-bold px-4 py-2 rounded-[8px]"><i class="fa-solid fa-check"></i> 이 버전으로 적용</button>`;
+  toast('변경 분석 완료 — 아래 결과를 확인하세요');
+}
+function showFileName(spanId,input){
+  const f=input.files[0];const el=document.getElementById(spanId);
+  if(f){el.textContent=f.name;el.classList.add('text-aolda-deep','font-medium');el.classList.remove('text-txt-secondary');}
+}
+function resetIngestForm(){
+  ['ing-version'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});
+  ['ing-md-file','ing-yml-file','ing-map-file'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});
+  [['ing-md-name','.md 선택'],['ing-yml-name','.yml 선택'],['ing-map-name','.md 선택']].forEach(([id,t])=>{const e=document.getElementById(id);if(e){e.textContent=t;e.classList.remove('text-aolda-deep','font-medium');e.classList.add('text-txt-secondary');}});
+  const box=document.getElementById('ingest-result');if(box){box.classList.add('hidden');box.innerHTML='';}
+  ingestCandidate=null;ingestMd='';ingestYml='';ingestMap='';
+}
+async function applyIngest(){if(!ingestCandidate)return;
+  const pw=await askAdminPw('정책 적용 — 관리자 패스워드를 입력하세요');if(pw===null)return;
+  const r=await fetch('/api/policy/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({candidate:ingestCandidate,definition_md:ingestMd,master_yaml:ingestYml,mapping_md:ingestMap,password:pw})}).then(x=>x.json());
+  if(r.ok){toast('정책 팩이 추가되었습니다 — '+r.active+' (항목 '+r.item_count+')');resetIngestForm();loadPolicy();loadConfig();loadDashboard();loadNotifications();}else toast('적용 실패: '+(r.error||''));}
+
+// ---- History ----
+let __runs=[];
+async function loadHistory(){
+  __runs=await api('/api/runs?all=1')||[];
+  // 노드 필터 옵션(이력 등장 노드 + 현재 활성 노드 항상 포함)
+  const sel=document.getElementById('hf-node');
+  const names=[...new Set(__runs.map(r=>r.node_name).filter(Boolean))];
+  const act=activeNodeName();
+  if(act&&act!=='현재노드'&&!names.includes(act))names.unshift(act);
+  sel.innerHTML='<option value="">전체</option>'+names.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  // 실행 이력을 열 때마다 기본 필터를 '현재 연결 노드'로 설정(요청사항)
+  sel.value=(act&&act!=='현재노드')?act:'';
+  renderHistory();
+}
+function resetHistoryFilter(){['hf-type','hf-node','hf-from','hf-to'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});renderHistory();}
+function renderHistory(){
+  const tb=document.getElementById('history-tbody');if(!tb)return;tb.innerHTML='';
+  const ft=(document.getElementById('hf-type')||{}).value||'';
+  const fn=(document.getElementById('hf-node')||{}).value||'';
+  const fromV=(document.getElementById('hf-from')||{}).value||'';
+  const toV=(document.getElementById('hf-to')||{}).value||'';
+  const fromMs=fromV?new Date(fromV).getTime():-Infinity;
+  const toMs=toV?new Date(toV).getTime():Infinity;
+  const TYPE={audit:['점검','bg-aolda-mist text-aolda-primary'],remediation:['조치','bg-status-vulnBg text-status-vuln']};
+  let shown=0;
+  __runs.forEach(r=>{
+    if(ft&&r.run_type!==ft)return;
+    if(fn&&r.node_name!==fn)return;
+    const ms=r.started_at?new Date(r.started_at).getTime():0;
+    if(ms<fromMs||ms>toMs)return;
+    shown++;
+    const T=TYPE[r.run_type]||['?',''];const s=r.summary||{};
+    // 상태 표기: 실패/일부실패(플레이북)/성공
+    let stTag='';
+    if(r.status==='failed')stTag='<span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:#FDEBEC;color:#E5484D">✕ 실패</span> ';
+    else if(r.status==='warning'||s.playbook_failed)stTag='<span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:#FCF3E3;color:#B4740F">⚠ 일부 실패</span> ';
+    const res=r.run_type==='remediation'?`양호 ${s.pass||0}/${s.total||0}`:(r.run_type==='audit'?`취약 ${s.fail||0}건 / 양호 ${s.pass||0}`:'주입 완료');
+    tb.innerHTML+=`<tr class="hover:bg-base">
+      <td class="px-4 py-3 font-mono text-aolda-primary">#${r.id}</td>
+      <td class="px-4 py-3"><span class="px-2 py-1 ${T[1]} text-xs rounded font-bold">${T[0]}</span></td>
+      <td class="px-4 py-3"><span class="text-xs bg-base border border-border rounded px-1.5 py-0.5">${r.node_name||'-'}</span></td>
+      <td class="px-4 py-3 text-txt-secondary">${stTag}${res}</td>
+      <td class="px-4 py-3 text-txt-secondary text-xs">${kst(r.started_at)}</td>
+      <td class="px-4 py-3 text-center"><div class="flex items-center justify-center gap-3 flex-wrap">${(r.reports&&r.reports.length)?r.reports.map(rp=>{
+        if(rp.kind==='summary_html')return `<span class="inline-flex items-center gap-1"><button onclick="window.open('/api/reports/${rp.id}','_blank')" class="text-aolda-primary hover:underline text-xs font-medium">요약</button><a href="/api/reports/${rp.id}?download=1" title="요약 보고서 HTML 다운로드" class="text-txt-secondary hover:text-aolda-primary"><i class="fa-solid fa-download text-xs"></i></a></span>`;
+        if(rp.kind==='log')return `<button onclick="viewLog(${rp.id})" class="text-txt-primary hover:underline text-xs font-medium">로그</button><a href="/api/reports/${rp.id}?download=1" title="로그 다운로드" class="text-txt-secondary hover:text-aolda-primary"><i class="fa-solid fa-download text-xs"></i></a>`;
+        return `<span class="inline-flex items-center gap-1"><button onclick="window.open('/api/reports/${rp.id}','_blank')" class="text-aolda-primary hover:underline text-xs font-medium">정책</button><a href="/api/reports/${rp.id}?download=1" title=".md 다운로드" class="text-txt-secondary hover:text-aolda-primary"><i class="fa-solid fa-download text-xs"></i></a></span>`;
+      }).join(''):'<span class="text-txt-secondary text-xs">-</span>'}</div></td></tr>`;});
+  document.getElementById('hf-count').textContent=`${shown} / ${__runs.length}건 표시`;
+  if(!shown)tb.innerHTML='<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-txt-secondary">조건에 맞는 이력이 없습니다.</td></tr>';
+}
+
+// ---- Misc ----
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('opacity-0','translate-y-4');setTimeout(()=>t.classList.add('opacity-0','translate-y-4'),3500);}
+
+// ---- Init ----
+(async()=>{await loadConfig();navigate('dashboard');loadNotifications();updateRunBannerFromServer();
+  setInterval(loadNotifications,15000);setInterval(updateRunBannerFromServer,5000);})();
+</script>
+</body>
+</html>
