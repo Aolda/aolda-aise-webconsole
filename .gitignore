@@ -1,0 +1,11 @@
+# ansible/ = aolda-aise-sac 레포 (드롭인). GitHub push 시 제외.
+# 최초 설치/업데이트: ./setup_ansible.sh
+/ansible/
+
+# 런타임 데이터·비밀
+backend/data/
+*.key
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
