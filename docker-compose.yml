@@ -1,0 +1,27 @@
+# =====================================================================
+# AISE Security Console — docker compose (real 전용)
+#   실행:  docker compose up -d --build
+#   접속:  http://localhost:8000
+# =====================================================================
+services:
+  aise-console:
+    build: .
+    image: aise-console:latest
+    container_name: aise-console
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - AISE_MODE=real
+      - ANSIBLE_HOST_KEY_CHECKING=False
+      # aolda-aise-sac 레포(조치 role)를 컨테이너가 직접 clone하려면 주석 해제:
+      # - AISE_SAC_REPO=https://github.com/Aolda/aolda-aise-sac.git
+      # - AISE_SAC_BRANCH=main
+    volumes:
+      # SQLite·암호키·생성 인벤토리 영속화 (호스트 폴더 → 백업/초기화 쉬움)
+      - ./backend/data:/app/backend/data
+      # 압축에 포함된 ansible/ role 을 그대로 사용(private 레포 clone 불필요)
+      - ./ansible:/app/ansible
+      # (선택) SSH 키 방식으로 노드 접속 시 주석 해제
+      # - ~/.ssh:/root/.ssh:ro
+    restart: unless-stopped
