@@ -1,0 +1,12 @@
+# 런타임에 준비/생성되는 것들은 이미지에서 제외
+ansible/
+backend/data/
+**/__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+_src/
+docs/
+*.md
+!README.md
