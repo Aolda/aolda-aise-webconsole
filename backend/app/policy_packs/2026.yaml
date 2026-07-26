@@ -1,0 +1,2976 @@
+version: '2026'
+title: 2026 Aolda 인프라 통합 보안정책 — 전체 도메인 (130항목, 도메인-분류-일련)
+playbook: security-policy-2026.yml
+role: security-policy-2026 (다중 role)
+domains:
+- key: OS
+  name: 공통 OS
+  tag: os
+  node_group: os_nodes
+  role: os-security
+  layer: hw-infra
+  clauses:
+  - OS-ACC-01
+  - OS-ACC-02
+  - OS-ACC-03
+  - OS-ACC-04
+  - OS-ACC-05
+  - OS-ACC-06
+  - OS-ACC-07
+  - OS-FILE-01
+  - OS-FILE-02
+  - OS-FILE-03
+  - OS-FILE-04
+  - OS-FILE-05
+  - OS-FILE-06
+  - OS-FILE-07
+  - OS-FILE-08
+  - OS-FILE-09
+  - OS-FILE-10
+  - OS-FILE-11
+  - OS-SVC-01
+  - OS-SVC-02
+  - OS-SVC-03
+  - OS-SVC-04
+  - OS-SVC-05
+  - OS-SVC-06
+  - OS-SVC-07
+  - OS-SVC-08
+  - OS-SYS-01
+  - OS-SYS-02
+  - OS-SYS-03
+  - OS-SYS-04
+  - OS-SYS-05
+  - OS-SYS-06
+  - OS-SYS-07
+- key: NET
+  name: 네트워크 장비
+  tag: network
+  node_group: network_devices
+  role: network_hardening
+  layer: hw-infra
+  clauses:
+  - NET-ACC-01
+  - NET-ACC-02
+  - NET-ACC-03
+  - NET-ACC-04
+  - NET-ACC-05
+  - NET-COM-01
+  - NET-COM-02
+  - NET-COM-03
+  - NET-COM-04
+  - NET-COM-05
+  - NET-PAT-01
+  - NET-SVC-01
+  - NET-SVC-02
+  - NET-SVC-03
+  - NET-SVC-04
+- key: KVM
+  name: KVM 가상화
+  tag: kvm
+  node_group: compute_nodes
+  role: kvm-account-audit
+  layer: sw-infra
+  clauses:
+  - KVM-ACC-01
+  - KVM-COM-01
+  - KVM-LOG-01
+  - KVM-PAT-01
+  - KVM-SVC-01
+  - KVM-SVC-02
+- key: CEPH
+  name: Ceph 스토리지
+  tag: ceph
+  node_group: ceph_nodes
+  role: ceph-security-baseline
+  layer: sw-infra
+  clauses:
+  - CEPH-ACC-01
+  - CEPH-ACC-02
+  - CEPH-FILE-01
+  - CEPH-KEY-01
+  - CEPH-KEY-02
+  - CEPH-LOG-01
+  - CEPH-PAT-01
+- key: OSP
+  name: OpenStack Core
+  tag: openstack
+  node_group: openstack_nodes
+  role: keystone/nova/cinder/glance/neutron/horizon-security
+  layer: sw-infra
+  clauses:
+  - OSP-ACC-01
+  - OSP-ACC-02
+  - OSP-ACC-03
+  - OSP-ACC-04
+  - OSP-ACC-05
+  - OSP-ACC-06
+  - OSP-ACC-07
+  - OSP-ACC-08
+  - OSP-ACC-09
+  - OSP-ACC-10
+  - OSP-COM-01
+  - OSP-COM-02
+  - OSP-COM-03
+  - OSP-COM-04
+  - OSP-COM-05
+  - OSP-COM-06
+  - OSP-COM-07
+  - OSP-COM-08
+  - OSP-COM-09
+  - OSP-COM-10
+  - OSP-COM-11
+  - OSP-FILE-01
+  - OSP-FILE-02
+  - OSP-FILE-03
+  - OSP-FILE-04
+  - OSP-FILE-05
+  - OSP-FILE-06
+  - OSP-FILE-07
+  - OSP-FILE-08
+  - OSP-FILE-09
+  - OSP-FILE-10
+  - OSP-SYS-01
+  - OSP-SYS-02
+- key: DB
+  name: OpenStack DB
+  tag: db
+  node_group: db_nodes
+  role: db-security
+  layer: sw-infra
+  clauses:
+  - DB-ACC-01
+  - DB-ACC-02
+  - DB-ACC-03
+  - DB-ACC-04
+  - DB-ACC-05
+  - DB-FILE-01
+  - DB-FILE-02
+  - DB-LOG-01
+  - DB-PAT-01
+- key: DKR
+  name: Docker
+  tag: docker
+  node_group: docker_nodes
+  role: docker-security
+  layer: sw-infra
+  clauses:
+  - DKR-ACC-01
+  - DKR-ACC-02
+  - DKR-ACC-03
+  - DKR-ACC-04
+  - DKR-ACC-05
+  - DKR-ACC-06
+  - DKR-FILE-01
+  - DKR-FILE-02
+  - DKR-FILE-03
+  - DKR-FILE-04
+  - DKR-FILE-05
+  - DKR-FILE-06
+  - DKR-FILE-07
+  - DKR-FILE-08
+  - DKR-FILE-09
+  - DKR-FILE-10
+  - DKR-LOG-01
+  - DKR-PAT-01
+  - DKR-SVC-01
+- key: K8S
+  name: Kubernetes
+  tag: k8s
+  node_group: k8s_nodes
+  role: k8s-security
+  layer: sw-infra
+  clauses:
+  - K8S-ACC-01
+  - K8S-ACC-02
+  - K8S-FILE-01
+  - K8S-KEY-01
+  - K8S-LOG-01
+- key: STG
+  name: Storage
+  tag: storage
+  node_group: storage_nodes
+  role: storage-security-baseline
+  layer: sw-infra
+  clauses:
+  - STG-ACC-01
+  - STG-ACC-02
+  - STG-ACC-03
+  - STG-ACC-04
+  - STG-ACC-05
+clauses:
+- id: OS-계정·인증
+  title: OS 계정·인증
+  area: OS
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OS-파일·권한
+  title: OS 파일·권한
+  area: OS
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OS-서비스·세션
+  title: OS 서비스·세션
+  area: OS
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OS-패치 관리
+  title: OS 패치 관리
+  area: OS
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OS-통신·방화벽·TLS
+  title: OS 통신·방화벽·TLS
+  area: OS
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OS-시스템 기반
+  title: OS 시스템 기반
+  area: OS
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: NET-계정·인증
+  title: NET 계정·인증
+  area: NET
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: NET-서비스·세션
+  title: NET 서비스·세션
+  area: NET
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: NET-패치 관리
+  title: NET 패치 관리
+  area: NET
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: NET-통신·방화벽·TLS
+  title: NET 통신·방화벽·TLS
+  area: NET
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: KVM-계정·인증
+  title: KVM 계정·인증
+  area: KVM
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: KVM-서비스·세션
+  title: KVM 서비스·세션
+  area: KVM
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: KVM-통신·방화벽·TLS
+  title: KVM 통신·방화벽·TLS
+  area: KVM
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: KVM-로깅·감사
+  title: KVM 로깅·감사
+  area: KVM
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: KVM-패치 관리
+  title: KVM 패치 관리
+  area: KVM
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: CEPH-키·시크릿
+  title: CEPH 키·시크릿
+  area: CEPH
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: CEPH-파일·권한
+  title: CEPH 파일·권한
+  area: CEPH
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: CEPH-계정·인증
+  title: CEPH 계정·인증
+  area: CEPH
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: CEPH-패치 관리
+  title: CEPH 패치 관리
+  area: CEPH
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: CEPH-로깅·감사
+  title: CEPH 로깅·감사
+  area: CEPH
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OSP-파일·권한
+  title: OSP 파일·권한
+  area: OSP
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OSP-통신·방화벽·TLS
+  title: OSP 통신·방화벽·TLS
+  area: OSP
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OSP-계정·인증
+  title: OSP 계정·인증
+  area: OSP
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: OSP-시스템 기반
+  title: OSP 시스템 기반
+  area: OSP
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DB-계정·인증
+  title: DB 계정·인증
+  area: DB
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DB-파일·권한
+  title: DB 파일·권한
+  area: DB
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DB-로깅·감사
+  title: DB 로깅·감사
+  area: DB
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DB-패치 관리
+  title: DB 패치 관리
+  area: DB
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DKR-패치 관리
+  title: DKR 패치 관리
+  area: DKR
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DKR-계정·인증
+  title: DKR 계정·인증
+  area: DKR
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DKR-로깅·감사
+  title: DKR 로깅·감사
+  area: DKR
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DKR-파일·권한
+  title: DKR 파일·권한
+  area: DKR
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: DKR-서비스·세션
+  title: DKR 서비스·세션
+  area: DKR
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: K8S-파일·권한
+  title: K8S 파일·권한
+  area: K8S
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: K8S-로깅·감사
+  title: K8S 로깅·감사
+  area: K8S
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: K8S-키·시크릿
+  title: K8S 키·시크릿
+  area: K8S
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: K8S-계정·인증
+  title: K8S 계정·인증
+  area: K8S
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+- id: STG-계정·인증
+  title: STG 계정·인증
+  area: STG
+  source: ''
+  grade: ''
+  tasks_file: ''
+  standard_values: {}
+items:
+- id: OS-ACC-01
+  clause: OS-ACC-01
+  title: root 계정 원격 접속 제한
+  requirement: root 원격 로그인 차단 (PermitRootLogin no)
+  description: root 원격 로그인 차단 (PermitRootLogin no)
+  check_command: grep -Ei '^\s*PermitRootLogin' /etc/ssh/sshd_config
+  expected: PermitRootLogin no
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OS-ACC-02
+  clause: OS-ACC-02
+  title: 패스워드 최대 사용 기간
+  requirement: 패스워드 만료 90일 이하
+  description: 패스워드 만료 90일 이하
+  check_command: grep -E '^PASS_MAX_DAYS' /etc/login.defs
+  expected: PASS_MAX_DAYS <= 90
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OS-ACC-03
+  clause: OS-ACC-03
+  title: 계정 잠금 임계값
+  requirement: 로그인 5회 실패 시 잠금 (deny<=5)
+  description: 로그인 5회 실패 시 잠금 (deny<=5)
+  check_command: grep -E '^\s*deny' /etc/security/faillock.conf
+  expected: deny <= 5
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OS-ACC-04
+  clause: OS-ACC-04
+  title: 계정 잠금 유지 시간
+  requirement: 잠금 유지 600초 이상
+  description: 잠금 유지 600초 이상
+  check_command: grep -E '^\s*unlock_time' /etc/security/faillock.conf
+  expected: unlock_time >= 600
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OS-ACC-05
+  clause: OS-ACC-05
+  title: 패스워드 최소 길이
+  requirement: 최소 8자 이상
+  description: 최소 8자 이상
+  check_command: grep -E '^\s*minlen' /etc/security/pwquality.conf
+  expected: minlen >= 8
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OS-ACC-06
+  clause: OS-ACC-06
+  title: 패스워드 복잡도 조합
+  requirement: 영문 대/소·숫자·특수문자 각 1↑
+  description: 영문 대/소·숫자·특수문자 각 1↑
+  check_command: grep -E 'credit' /etc/security/pwquality.conf
+  expected: l/u/d/o credit = -1
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OS-ACC-07
+  clause: OS-ACC-07
+  title: PAM 복잡도 모듈 연동
+  requirement: common-password에 pam_pwquality enforce_for_root
+  description: common-password에 pam_pwquality enforce_for_root
+  check_command: grep pam_pwquality /etc/pam.d/common-password
+  expected: pam_pwquality enforce_for_root
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OS-FILE-01
+  clause: OS-FILE-01
+  title: /etc/passwd 소유자·권한
+  requirement: root:root 0644
+  description: root:root 0644
+  check_command: stat -c '%a %U' /etc/passwd
+  expected: /etc/passwd 644 root
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-02
+  clause: OS-FILE-02
+  title: /etc/shadow 소유자·권한
+  requirement: root 0640 이하
+  description: root 0640 이하
+  check_command: stat -c '%a %U:%G' /etc/shadow
+  expected: /etc/shadow <=640 root
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-03
+  clause: OS-FILE-03
+  title: /etc/hosts 소유자·권한
+  requirement: root:root 0644
+  description: root:root 0644
+  check_command: stat -c '%a %U' /etc/hosts
+  expected: /etc/hosts 644 root
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-04
+  clause: OS-FILE-04
+  title: /etc/services 소유자·권한
+  requirement: root:root 0644
+  description: root:root 0644
+  check_command: stat -c '%a %U' /etc/services
+  expected: /etc/services 644 root
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-05
+  clause: OS-FILE-05
+  title: /etc/profile 소유자·권한
+  requirement: root:root 0644
+  description: root:root 0644
+  check_command: stat -c '%a %U' /etc/profile
+  expected: /etc/profile 644 root
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-06
+  clause: OS-FILE-06
+  title: /etc/hosts.equiv 사용 금지
+  requirement: 파일 부재
+  description: 파일 부재
+  check_command: test -e /etc/hosts.equiv
+  expected: hosts.equiv 없음
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-07
+  clause: OS-FILE-07
+  title: $HOME/.rhosts 사용 금지
+  requirement: 파일 부재
+  description: 파일 부재
+  check_command: find /home /root -name .rhosts
+  expected: ~/.rhosts 없음
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-08
+  clause: OS-FILE-08
+  title: World-writable 파일 점검
+  requirement: o+w 파일 없음
+  description: o+w 파일 없음
+  check_command: find / -xdev -type f -perm -0002
+  expected: world-writable 0건
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-09
+  clause: OS-FILE-09
+  title: root 홈 디렉터리 권한
+  requirement: /root 700 이하
+  description: /root 700 이하
+  check_command: stat -c '%a' /root
+  expected: /root <=700
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-FILE-10
+  clause: OS-FILE-10
+  title: TCP Wrapper 기본 차단
+  requirement: hosts.deny ALL:ALL
+  description: hosts.deny ALL:ALL
+  check_command: grep -E '^\s*ALL\s*:\s*ALL' /etc/hosts.deny
+  expected: ALL:ALL
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OS-FILE-11
+  clause: OS-FILE-11
+  title: PATH 무결성
+  requirement: PATH에 '.' 미포함
+  description: PATH에 '.' 미포함
+  check_command: echo $PATH
+  expected: no '.' in PATH
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: false
+- id: OS-SVC-01
+  clause: OS-SVC-01
+  title: Finger 서비스 제거
+  requirement: finger 미설치
+  description: finger 미설치
+  check_command: dpkg -l | grep finger
+  expected: finger 제거
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SVC-02
+  clause: OS-SVC-02
+  title: r-계열 서비스 제거
+  requirement: rsh/rlogin/rexec 미설치
+  description: rsh/rlogin/rexec 미설치
+  check_command: dpkg -l | grep -E 'rsh|rlogin'
+  expected: r-계열 제거
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SVC-03
+  clause: OS-SVC-03
+  title: tftp/talk 서비스 제거
+  requirement: tftp/talk 미설치
+  description: tftp/talk 미설치
+  check_command: dpkg -l | grep -E 'tftp|talk'
+  expected: tftp/talk 제거
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SVC-04
+  clause: OS-SVC-04
+  title: NIS 서비스 제거
+  requirement: nis 미설치
+  description: nis 미설치
+  check_command: dpkg -l | grep nis
+  expected: NIS 제거
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SVC-05
+  clause: OS-SVC-05
+  title: NFS 서비스 비활성
+  requirement: nfs-server 비활성
+  description: nfs-server 비활성
+  check_command: systemctl is-active nfs-server
+  expected: nfs-server 비활성
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SVC-06
+  clause: OS-SVC-06
+  title: RPC(rpcbind) 비활성
+  requirement: rpcbind 비활성
+  description: rpcbind 비활성
+  check_command: systemctl is-active rpcbind
+  expected: rpcbind 비활성
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SVC-07
+  clause: OS-SVC-07
+  title: automountd(autofs) 비활성
+  requirement: autofs 비활성
+  description: autofs 비활성
+  check_command: systemctl is-active autofs
+  expected: autofs 비활성
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SVC-08
+  clause: OS-SVC-08
+  title: Sendmail 제거
+  requirement: sendmail 미설치
+  description: sendmail 미설치
+  check_command: dpkg -l | grep sendmail
+  expected: sendmail 제거
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: OS-SYS-01
+  clause: OS-SYS-01
+  title: 레거시 시간 데몬 제거
+  requirement: ntp/chrony 미설치
+  description: ntp/chrony 미설치
+  check_command: dpkg -l | grep -E 'ntp|chrony'
+  expected: 레거시 데몬 제거
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: true
+- id: OS-SYS-02
+  clause: OS-SYS-02
+  title: 시간대(Timezone) 설정
+  requirement: Asia/Seoul
+  description: Asia/Seoul
+  check_command: timedatectl show -p Timezone --value
+  expected: Asia/Seoul
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: true
+- id: OS-SYS-03
+  clause: OS-SYS-03
+  title: 시간 동기화 활성
+  requirement: systemd-timesyncd 활성
+  description: systemd-timesyncd 활성
+  check_command: timedatectl show -p NTPSynchronized --value
+  expected: NTP sync active
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: true
+- id: OS-SYS-04
+  clause: OS-SYS-04
+  title: rsyslog.conf 소유자·권한
+  requirement: root 0644
+  description: root 0644
+  check_command: stat -c '%a %U' /etc/rsyslog.conf
+  expected: /etc/rsyslog.conf 644
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: false
+- id: OS-SYS-05
+  clause: OS-SYS-05
+  title: crontab 소유자·권한
+  requirement: /etc/crontab 0640 이하
+  description: /etc/crontab 0640 이하
+  check_command: stat -c '%a' /etc/crontab
+  expected: /etc/crontab <=640
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: false
+- id: OS-SYS-06
+  clause: OS-SYS-06
+  title: cron.allow 존재
+  requirement: /etc/cron.allow 생성
+  description: /etc/cron.allow 생성
+  check_command: test -f /etc/cron.allow
+  expected: cron.allow 존재
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: true
+- id: OS-SYS-07
+  clause: OS-SYS-07
+  title: 최신 보안 패치 적용
+  requirement: 미적용 업데이트 0건
+  description: 미적용 업데이트 0건
+  check_command: apt-get -s upgrade | grep -c ^Inst
+  expected: 0건
+  severity: 중
+  source: KISA + CIS Ubuntu
+  reference: ''
+  remediation: security-policy-2026.yml --tags os (role os-security)
+  script_path: roles/os-security/
+  auto_fixable: true
+  domain: OS
+  check_via: probe
+  sub_area: null
+  category: 시스템 기반
+  enforce: gate
+  configurable: true
+- id: NET-ACC-01
+  clause: NET-ACC-01
+  title: 패스워드 설정
+  requirement: 패스워드 설정
+  description: 패스워드 정책 설정해 장비 접근 계정의 보안 수준 유지함
+  check_command: 'printf ''%s\n'' ''RouterOS: /user print detail without-paging  (각 계정 password 설정 확인)''; exit 2'
+  expected: 모든 계정에 패스워드 설정
+  severity: 중
+  source: KISA
+  reference: 'KISA: 네트워크 보안 – 계정·비밀번호 관리 기준'
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: false
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: audit
+  configurable: true
+- id: NET-ACC-02
+  clause: NET-ACC-02
+  title: 패스워드 복잡성 설정
+  requirement: 패스워드 복잡성 설정
+  description: 패스워드 복잡성 적용하여 계정 탈취 난이도 높임
+  check_command: 'printf ''%s\n'' ''RouterOS: /user settings print  (minimum-password-length, minimum-categories 확인)''; exit 2'
+  expected: 패스워드 복잡성 정책 설정
+  severity: 중
+  source: KISA
+  reference: 'KISA: 네트워크 보안 – 계정·비밀번호 관리 기준'
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: false
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: audit
+  configurable: true
+- id: NET-ACC-03
+  clause: NET-ACC-03
+  title: 암호화된 패스워드 사용
+  requirement: 암호화된 패스워드 사용
+  description: 암호화된 패스워드 해시 사용하여 평문 저장 방지함
+  check_command: 'printf ''%s\n'' ''RouterOS: /export hide-sensitive; /user print detail  (평문 패스워드 노출 없음 확인)''; exit 2'
+  expected: 암호화된 패스워드 사용
+  severity: 중
+  source: KISA
+  reference: 'KISA: 네트워크 보안 – 계정·비밀번호 관리 기준'
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: false
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: audit
+  configurable: true
+- id: NET-SVC-01
+  clause: NET-SVC-01
+  title: TFTP 서비스 차단
+  requirement: TFTP 서비스 차단
+  description: TFTP 서비스 차단해 인증 없는 파일전송 통한 설정 유출·악성파일 유입 차단함
+  check_command: 'printf ''%s\n'' ''RouterOS: /ip service print detail; /ip firewall filter print  (tftp udp/69 차단 확인)''; exit 2'
+  expected: TFTP 서비스 차단
+  severity: 중
+  source: KISA
+  reference: 'KISA: 네트워크 보안 – 불필요 서비스/포트 차단'
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: NET-PAT-01
+  clause: NET-PAT-01
+  title: 최신 보안 패치
+  requirement: 최신 보안 패치
+  description: 최신 보안 패치 적용해 장비 OS 및 펌웨어 취약점 제거함
+  check_command: 'printf ''%s\n'' ''RouterOS: /system package update check-for-updates; /system routerboard print  (최신 RouterOS 확인)''; exit 2'
+  expected: 최신 보안 패치 적용
+  severity: 중
+  source: KISA
+  reference: 'KISA: 네트워크 보안 – 패치 관리'
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 패치 관리
+  enforce: full
+  configurable: true
+- id: NET-COM-01
+  clause: NET-COM-01
+  title: VTY 접근(ACL) 설정
+  requirement: VTY 접근(ACL) 설정
+  description: 관리용 장비 접근 제어
+  check_command: 'printf ''%s\n'' ''RouterOS: /ip service print detail  (ssh,winbox address 관리망 ACL 제한 확인)''; exit 2'
+  expected: VTY(관리) 접근 ACL 설정
+  severity: 중
+  source: KISA
+  reference: p. 702
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: full
+  configurable: true
+- id: NET-SVC-02
+  clause: NET-SVC-02
+  title: Session Timeout 설정
+  requirement: Session Timeout 설정
+  description: 관리자 세션 시간 제한
+  check_command: 'printf ''%s\n'' ''RouterOS: /user print detail  (inactivity-timeout, inactivity-policy 설정 확인)''; exit 2'
+  expected: 세션 타임아웃 설정
+  severity: 중
+  source: KISA
+  reference: p. 705
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: NET-SVC-03
+  clause: NET-SVC-03
+  title: SNMP 서비스 확인
+  requirement: SNMP 서비스 확인
+  description: 불필요한 SNMP 비활성화
+  check_command: 'printf ''%s\n'' ''RouterOS: /snmp print  (enabled=no 확인)''; exit 2'
+  expected: SNMP 서비스 비활성
+  severity: 중
+  source: KISA
+  reference: p. 710
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: NET-ACC-04
+  clause: NET-ACC-04
+  title: SNMP community string 복잡성 설정
+  requirement: SNMP community string 복잡성 설정
+  description: 복잡한 community string 사용
+  check_command: 'printf ''%s\n'' ''RouterOS: /snmp community print detail  (기본 public/private 미사용, 복잡한 community 확인)''; exit 2'
+  expected: SNMP community 복잡성 설정
+  severity: 중
+  source: KISA
+  reference: p. 711
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: false
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: audit
+  configurable: true
+- id: NET-COM-02
+  clause: NET-COM-02
+  title: SNMP ACL 설정
+  requirement: SNMP ACL 설정
+  description: SNMP 접근 호스트 제한
+  check_command: 'printf ''%s\n'' ''RouterOS: /snmp community print detail  (addresses 관리망 ACL 제한 확인)''; exit 2'
+  expected: SNMP ACL 설정
+  severity: 중
+  source: KISA
+  reference: p. 713
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: false
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: audit
+  configurable: true
+- id: NET-ACC-05
+  clause: NET-ACC-05
+  title: SNMP 커뮤니티 권한 설정
+  requirement: SNMP 커뮤니티 권한 설정
+  description: SNMP 권한 설정 (RW/RO)
+  check_command: 'printf ''%s\n'' ''RouterOS: /snmp community print detail  (read-access=yes/write-access=no 최소권한 확인)''; exit 2'
+  expected: SNMP 커뮤니티 최소권한
+  severity: 중
+  source: KISA
+  reference: p. 715
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: false
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: audit
+  configurable: true
+- id: NET-SVC-04
+  clause: NET-SVC-04
+  title: 미사용 인터페이스 Shutdown 설정
+  requirement: 미사용 인터페이스 Shutdown 설정
+  description: 미사용 포트 비활성화
+  check_command: 'printf ''%s\n'' ''RouterOS: /interface print  (미사용 인터페이스 disabled=yes 확인)''; exit 2'
+  expected: 미사용 인터페이스 shutdown
+  severity: 중
+  source: KISA
+  reference: p. 718
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 서비스·세션
+  enforce: gate
+  configurable: true
+- id: NET-COM-03
+  clause: NET-COM-03
+  title: 명시적 deny/log ACL 추가
+  requirement: 명시적 deny/log ACL 추가
+  description: 명시적 접근 거부 및 로깅
+  check_command: 'printf ''%s\n'' ''RouterOS: /ip firewall filter print  (input/forward 마지막 action=drop, log=yes 규칙 확인)''; exit 2'
+  expected: 명시적 deny/log ACL 존재
+  severity: 중
+  source: CIS
+  reference: Cisco Firewall 3.12
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: NET-COM-04
+  clause: NET-COM-04
+  title: ICMP 제한
+  requirement: ICMP 제한
+  description: ICMP를 신뢰하지 않는 인터페이스 제한
+  check_command: 'printf ''%s\n'' ''RouterOS: /ip firewall filter print  (icmp rate-limit/제한 규칙 확인)''; exit 2'
+  expected: ICMP 제한 규칙 설정
+  severity: 중
+  source: CIS
+  reference: Cisco Firewall 2.5
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: NET-COM-05
+  clause: NET-COM-05
+  title: 파편화 패킷 제한
+  requirement: 파편화 패킷 제한
+  description: 조각난 패킷 처리 제한
+  check_command: 'printf ''%s\n'' ''RouterOS: /ip firewall filter print  (fragment=yes 차단 규칙 확인)''; exit 2'
+  expected: 파편화 패킷 차단
+  severity: 중
+  source: CIS
+  reference: Cisco Firewall 3.3
+  remediation: security-policy-2026.yml --tags network (role network_hardening)
+  script_path: roles/network_hardening/
+  auto_fixable: true
+  domain: NET
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: KVM-ACC-01
+  clause: KVM-ACC-01
+  title: 불필요한 계정 제거
+  requirement: 불필요한 계정 제거
+  description: 하이퍼바이저 호스트 시스템에서 사용되지 않는 계정 삭제 또는 비활성화
+  check_command: 'allow=" root ansible kolla ceph nova libvirt-qemu "; bad=0; found=0; for g in kvm qemu libvirt; do for u in $(getent group "$g" 2>/dev/null | awk -F: ''{print $4}'' | tr '','' '' ''); do found=1; case "$allow" in *" $u "*) ;; *) bad=1;; esac; done; done; [ "$bad" = 0 ] && exit 0 || exit 1'
+  expected: kvm/qemu/libvirt 그룹에 허용되지 않은 계정 없음
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags kvm (role kvm-account-audit)
+  script_path: roles/kvm-account-audit/
+  auto_fixable: true
+  domain: KVM
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: KVM-SVC-01
+  clause: KVM-SVC-01
+  title: Session Timeout 설정
+  requirement: Session Timeout 설정
+  description: KVM 관리 콘솔/SSH 접속 세션에 자동 로그아웃(Timeout) 적용
+  check_command: grep -rqsE '^[[:space:]]*ClientAliveInterval[[:space:]]+[1-9]' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/ 2>/dev/null && exit 0 || exit 1
+  expected: SSH ClientAliveInterval(세션 타임아웃) 설정
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags kvm (role kvm-account-audit)
+  script_path: roles/kvm-account-audit/
+  auto_fixable: true
+  domain: KVM
+  check_via: cli
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: KVM-COM-01
+  clause: KVM-COM-01
+  title: IP 접근 제한 설정
+  requirement: IP 접근 제한 설정
+  description: KVM 호스트에 대한 원격 접근을 특정 IP/망으로 제한
+  check_command: 'command -v ufw >/dev/null 2>&1 || exit 2; s=$(ufw status 2>/dev/null) || exit 2; printf ''%s'' "$s" | grep -qi ''Status: active'' && exit 0 || exit 1'
+  expected: 방화벽(ufw) 활성 및 IP 접근 제한
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags kvm (role kvm-account-audit)
+  script_path: roles/kvm-account-audit/
+  auto_fixable: true
+  domain: KVM
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: KVM-SVC-02
+  clause: KVM-SVC-02
+  title: Default Bridge 제거
+  requirement: Default Bridge 제거
+  description: 기본 생성 브리지(virbr0) 비활성화하여 불필요한 L2 브로드캐스팅 및 공격면 제거
+  check_command: command -v virsh >/dev/null 2>&1 || exit 2; virsh net-info default >/dev/null 2>&1 || exit 0; a=$(virsh net-info default 2>/dev/null | awk '/Autostart/{print $2}'); [ "$a" = no ] && exit 0 || exit 1
+  expected: libvirt default network 제거 또는 autostart 비활성
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags kvm (role kvm-account-audit)
+  script_path: roles/kvm-account-audit/
+  auto_fixable: true
+  domain: KVM
+  check_via: cli
+  sub_area: null
+  category: 서비스·세션
+  enforce: gate
+  configurable: true
+- id: KVM-LOG-01
+  clause: KVM-LOG-01
+  title: 로그의 정기적 관리 및 백업
+  requirement: 로그의 정기적 관리 및 백업
+  description: libvirt/QEMU/KVM 시스템 로그를 주기적으로 백업·보관하여 이상 징후 탐지
+  check_command: '{ [ -f /etc/logrotate.d/libvirt-security ] || [ -f /etc/logrotate.d/libvirt ]; } && exit 0 || exit 1'
+  expected: libvirt 로그 logrotate(정기관리/백업) 설정
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags kvm (role kvm-account-audit)
+  script_path: roles/kvm-account-audit/
+  auto_fixable: true
+  domain: KVM
+  check_via: cli
+  sub_area: null
+  category: 로깅·감사
+  enforce: full
+  configurable: true
+- id: KVM-PAT-01
+  clause: KVM-PAT-01
+  title: 최신 보안 패치 적용
+  requirement: 최신 보안 패치 적용
+  description: KVM 관련 패키지(libvirt, qemu-kvm 등)에 최신 보안 업데이트 적용
+  check_command: apt list --upgradable 2>/dev/null | grep -Eq '^(qemu|libvirt)' && exit 1 || exit 0
+  expected: qemu/libvirt 최신 보안 패치 적용
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags kvm (role kvm-account-audit)
+  script_path: roles/kvm-account-audit/
+  auto_fixable: true
+  domain: KVM
+  check_via: cli
+  sub_area: null
+  category: 패치 관리
+  enforce: gate
+  configurable: true
+- id: CEPH-KEY-01
+  clause: CEPH-KEY-01
+  title: Keyring 파일 소유자 및 권한 확인
+  requirement: Keyring 파일 소유자 및 권한 확인
+  description: Ceph keyring 파일의 소유권 및 권한을 최소화하여 인증키 유출 방지
+  check_command: d=/etc/ceph; ls $d/*.keyring >/dev/null 2>&1 || exit 2; bad=0; for f in $d/*.keyring; do [ -e "$f" ] || continue; o=$(stat -c '%U' "$f"); m=$(stat -c '%a' "$f"); { [ "$o" = root ] && [ $((0$m & 007)) -eq 0 ]; } || bad=1; done; [ "$bad" = 0 ] && exit 0 || exit 1
+  expected: keyring 소유자 root, other 접근 없음(600/640)
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags ceph (role ceph-security-baseline)
+  script_path: roles/ceph-security-baseline/
+  auto_fixable: true
+  domain: CEPH
+  check_via: cli
+  sub_area: null
+  category: 키·시크릿
+  enforce: gate
+  configurable: true
+- id: CEPH-FILE-01
+  clause: CEPH-FILE-01
+  title: Ceph 설정 파일 소유자 및 권한 확인
+  requirement: Ceph 설정 파일 소유자 및 권한 확인
+  description: ceph.conf 및 관련 설정 파일의 접근권한 최소화
+  check_command: f=/etc/ceph/ceph.conf; [ -e "$f" ] || exit 2; o=$(stat -c '%U' "$f"); m=$(stat -c '%a' "$f"); { [ "$o" = root ] && [ $((0$m & 022)) -eq 0 ]; } && exit 0 || exit 1
+  expected: ceph.conf 소유자 root, group/other 쓰기 없음
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags ceph (role ceph-security-baseline)
+  script_path: roles/ceph-security-baseline/
+  auto_fixable: true
+  domain: CEPH
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: CEPH-ACC-01
+  clause: CEPH-ACC-01
+  title: root 이외의 관리자 계정 사용
+  requirement: root 이외의 관리자 계정 사용
+  description: root 직접 사용 금지하고 관리 계정 분리
+  check_command: 'm=$(getent group sudo 2>/dev/null | awk -F: ''{print $4}''); [ -n "$m" ] && exit 0 || exit 1'
+  expected: root 이외 관리자(sudo) 계정 사용
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags ceph (role ceph-security-baseline)
+  script_path: roles/ceph-security-baseline/
+  auto_fixable: true
+  domain: CEPH
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: CEPH-PAT-01
+  clause: CEPH-PAT-01
+  title: 최신 보안 패치 적용
+  requirement: 최신 보안 패치 적용
+  description: Ceph 및 관련 패키지 최신 업데이트 적용
+  check_command: apt list --upgradable 2>/dev/null | grep -Eq '^ceph' && exit 1 || exit 0
+  expected: ceph 최신 보안 패치 적용
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags ceph (role ceph-security-baseline)
+  script_path: roles/ceph-security-baseline/
+  auto_fixable: true
+  domain: CEPH
+  check_via: cli
+  sub_area: null
+  category: 패치 관리
+  enforce: gate
+  configurable: true
+- id: CEPH-KEY-02
+  clause: CEPH-KEY-02
+  title: 운영 계정 SSH 인증키 파일 관리 (미보유 또는 개인키 400)
+  requirement: 운영 계정 SSH 인증키 파일 관리 (미보유 또는 개인키 400)
+  description: Ceph 운영 계정의 SSH private key 권한 400·authorized_keys 관리
+  check_command: bad=0; for f in /root/.ssh/id_* /home/*/.ssh/id_*; do case "$f" in *.pub) continue;; esac; [ -f "$f" ] || continue; m=$(stat -c '%a' "$f"); [ $((0$m & 077)) -eq 0 ] || bad=1; done; [ "$bad" = 0 ] && exit 0 || exit 1
+  expected: SSH 개인키 미보유 또는 소유자 전용(600/400)
+  severity: 중
+  source: CIS Ceph
+  reference: ''
+  remediation: security-policy-2026.yml --tags ceph (role ceph-security-baseline)
+  script_path: roles/ceph-security-baseline/
+  auto_fixable: true
+  domain: CEPH
+  check_via: cli
+  sub_area: null
+  category: 키·시크릿
+  enforce: full
+  configurable: true
+- id: CEPH-ACC-02
+  clause: CEPH-ACC-02
+  title: CephX 인증 정책 (cephx 활성·인증 강제)
+  requirement: CephX 인증 정책 (cephx 활성·인증 강제)
+  description: CephX 인증 정책 (cephx 활성·인증 강제)
+  check_command: command -v ceph >/dev/null 2>&1 || exit 2; a=$(ceph config get mon auth_cluster_required 2>/dev/null) || exit 2; b=$(ceph config get mon auth_service_required 2>/dev/null); c=$(ceph config get mon auth_client_required 2>/dev/null); { [ "$a" = cephx ] && [ "$b" = cephx ] && [ "$c" = cephx ]; } && exit 0 || exit 1
+  expected: cephx 인증(cluster/service/client) 강제
+  severity: 상
+  source: CIS Ceph
+  reference: ''
+  remediation: security-policy-2026.yml --tags ceph (role ceph-security-baseline)
+  script_path: roles/ceph-security-baseline/
+  auto_fixable: true
+  domain: CEPH
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: CEPH-LOG-01
+  clause: CEPH-LOG-01
+  title: SELinux 및 AVC 로그 점검
+  requirement: SELinux 및 AVC 로그 점검
+  description: SELinux 및 AVC 로그 점검
+  check_command: 'printf ''%s\n'' ''수동확인: sestatus; ausearch -m avc -ts recent  (SELinux 상태 및 AVC 로그 점검)''; exit 2'
+  expected: SELinux 상태 및 AVC 로그 정상
+  severity: 중
+  source: CIS Ceph
+  reference: ''
+  remediation: security-policy-2026.yml --tags ceph (role ceph-security-baseline)
+  script_path: roles/ceph-security-baseline/
+  auto_fixable: true
+  domain: CEPH
+  check_via: cli
+  sub_area: null
+  category: 로깅·감사
+  enforce: gate
+  configurable: true
+- id: OSP-FILE-01
+  clause: OSP-FILE-01
+  title: Identity 파일 소유권 설정
+  requirement: Identity 파일 소유권 설정
+  description: 권한이 없는 사용자의 Identity 파일 접근을 제한하기 위해, 주요 설정파일들의 접근권한을 관리
+  check_command: f=/etc/keystone/keystone.conf; [ -e "$f" ] || exit 2; o=$(stat -c '%U' "$f"); g=$(stat -c '%G' "$f"); [ "$o" = root ] && { [ "$g" = keystone ] || [ "$g" = root ]; } && exit 0 || exit 1
+  expected: keystone.conf 소유자 root:keystone
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-02
+  clause: OSP-FILE-02
+  title: Identity 파일 접근권한 설정
+  requirement: Identity 파일 접근권한 설정
+  description: 권한이 없는 사용자의 Identity 파일 접근을 제한하기 위해, 주요 설정파일들의 접근권한을 관리
+  check_command: f=/etc/keystone/keystone.conf; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 037)) -eq 0 ] && exit 0 || exit 1
+  expected: keystone.conf 접근권한 640 이하
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-03
+  clause: OSP-FILE-03
+  title: Compute 설정파일 소유권 설정
+  requirement: Compute 설정파일 소유권 설정
+  description: 권한이 없는 사용자의 설정파일 접근 시 심각한 서비스 거부가 발생할 수 있어, root/nova로 관리 필요
+  check_command: f=/etc/nova/nova.conf; [ -e "$f" ] || exit 2; o=$(stat -c '%U' "$f"); g=$(stat -c '%G' "$f"); [ "$o" = root ] && { [ "$g" = nova ] || [ "$g" = root ]; } && exit 0 || exit 1
+  expected: nova.conf 소유자 root:nova
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-04
+  clause: OSP-FILE-04
+  title: Compute 설정파일 접근권한 설정
+  requirement: Compute 설정파일 접근권한 설정
+  description: 권한이 없는 사용자의 설정파일 접근 시 심각한 서비스 거부가 발생할 수 있어, root/nova로 관리 필요
+  check_command: f=/etc/nova/nova.conf; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 037)) -eq 0 ] && exit 0 || exit 1
+  expected: nova.conf 접근권한 640 이하
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-05
+  clause: OSP-FILE-05
+  title: 블록스토리지 설정파일 소유권 설정
+  requirement: 블록스토리지 설정파일 소유권 설정
+  description: 권한이 없는 사용자의 설정파일 접근 시 심각한 가용성 문제 발생 가능하므로, 접근자를 명확히 제어해야 함
+  check_command: f=/etc/cinder/cinder.conf; [ -e "$f" ] || exit 2; o=$(stat -c '%U' "$f"); g=$(stat -c '%G' "$f"); [ "$o" = root ] && { [ "$g" = cinder ] || [ "$g" = root ]; } && exit 0 || exit 1
+  expected: cinder.conf 소유자 root:cinder
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-06
+  clause: OSP-FILE-06
+  title: 블록스토리지 설정파일 소유권 설정
+  requirement: 블록스토리지 설정파일 소유권 설정
+  description: 권한이 없는 사용자의 설정파일 접근 시 심각한 가용성 문제 발생 가능하므로, 접근자를 명확히 제어해야 함
+  check_command: f=/etc/cinder/cinder.conf; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 037)) -eq 0 ] && exit 0 || exit 1
+  expected: cinder.conf 접근권한 640 이하
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-07
+  clause: OSP-FILE-07
+  title: 이미지 스토리지 설정파일 소유권 설정
+  requirement: 이미지 스토리지 설정파일 소유권 설정
+  description: 권한이 없는 사용자의 설정파일 삭제 시 심각한 서비스 거부가 발생할 수 있어, root/glance로 관리 필요
+  check_command: f=/etc/glance/glance-api.conf; [ -e "$f" ] || exit 2; o=$(stat -c '%U' "$f"); g=$(stat -c '%G' "$f"); [ "$o" = root ] && { [ "$g" = glance ] || [ "$g" = root ]; } && exit 0 || exit 1
+  expected: glance-api.conf 소유자 root:glance
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-08
+  clause: OSP-FILE-08
+  title: 이미지 스토리지 설정파일 소유권 설정
+  requirement: 이미지 스토리지 설정파일 소유권 설정
+  description: 권한이 없는 사용자의 설정파일 삭제 시 심각한 서비스 거부가 발생할 수 있어, root/glance로 관리 필요
+  check_command: f=/etc/glance/glance-api.conf; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 037)) -eq 0 ] && exit 0 || exit 1
+  expected: glance-api.conf 접근권한 640 이하
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-09
+  clause: OSP-FILE-09
+  title: 네트워킹 서비스 설정파일 소유권 설정
+  requirement: 네트워킹 서비스 설정파일 소유권 설정
+  description: 권한이 없는 사용자의 설정파일 삭제 시 심각한 서비스 거부가 발생할 수 있음
+  check_command: f=/etc/neutron/neutron.conf; [ -e "$f" ] || exit 2; o=$(stat -c '%U' "$f"); g=$(stat -c '%G' "$f"); [ "$o" = root ] && { [ "$g" = neutron ] || [ "$g" = root ]; } && exit 0 || exit 1
+  expected: neutron.conf 소유자 root:neutron
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-FILE-10
+  clause: OSP-FILE-10
+  title: 네트워킹 서비스 설정파일 소유권 설정
+  requirement: 네트워킹 서비스 설정파일 소유권 설정
+  description: 권한이 없는 사용자의 설정파일 삭제 시 심각한 서비스 거부가 발생할 수 있음
+  check_command: f=/etc/neutron/neutron.conf; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 037)) -eq 0 ] && exit 0 || exit 1
+  expected: neutron.conf 접근권한 640 이하
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: OSP-COM-01
+  clause: OSP-COM-01
+  title: Identity TLS 활성화
+  requirement: Identity TLS 활성화
+  description: 각 컴포넌트 간 인증/인가 검증통신 시 민감정보의 유출가능성 존재
+  check_command: f=/etc/keystone/keystone.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="ssl" -v key="enable" -v val="true" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: keystone [ssl] enable=true (TLS)
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-ACC-01
+  clause: OSP-ACC-01
+  title: PKI 토큰의 강력핸 해시 알고리즘 사용
+  requirement: PKI 토큰의 강력핸 해시 알고리즘 사용
+  description: MD5는 취약하고 가치가 떨어지는 해시 알고리즘으로 무차별 대입 공격으로 크랙될 수 있어 강력한 해시 알고리즘으로 보호해야 한다.
+  check_command: f=/etc/keystone/keystone.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="token" -v key="hash_algorithm" -v val="sha256" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: keystone [token] hash_algorithm=sha256
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OSP-COM-02
+  clause: OSP-COM-02
+  title: Compute 인증을 위한 보안프로토콜 사용
+  requirement: Compute 인증을 위한 보안프로토콜 사용
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/nova/nova.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="keystone_authtoken" -v key="insecure" -v val="false" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: nova keystone_authtoken insecure=false
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-03
+  clause: OSP-COM-03
+  title: Nova와 Glance의 안전한 통신
+  requirement: Nova와 Glance의 안전한 통신
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/nova/nova.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="glance" -v key="insecure" -v val="false" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: nova [glance] insecure=false
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-04
+  clause: OSP-COM-04
+  title: 블록스토리지 서비스 인증을 위한 TLS 활성화
+  requirement: 블록스토리지 서비스 인증을 위한 TLS 활성화
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/cinder/cinder.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="keystone_authtoken" -v key="insecure" -v val="false" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: cinder keystone_authtoken insecure=false
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-05
+  clause: OSP-COM-05
+  title: Cinder와 Nova의 TLS 통신
+  requirement: Cinder와 Nova의 TLS 통신
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/cinder/cinder.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="nova" -v key="insecure" -v val="false" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: cinder [nova] insecure=false
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-06
+  clause: OSP-COM-06
+  title: Cinder와 Glance의 TLS 통신
+  requirement: Cinder와 Glance의 TLS 통신
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/cinder/cinder.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="DEFAULT" -v key="glance_api_insecure" -v val="false" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: cinder glance_api_insecure=false
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-07
+  clause: OSP-COM-07
+  title: 이미지스토리지 서비스 인증을 위한 TLS 활성화
+  requirement: 이미지스토리지 서비스 인증을 위한 TLS 활성화
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/glance/glance-api.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="keystone_authtoken" -v key="insecure" -v val="false" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: glance keystone_authtoken insecure=false
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-08
+  clause: OSP-COM-08
+  title: 네트워킹 서비스의 인증을 위한 안전한 프로토콜 사용
+  requirement: 네트워킹 서비스의 인증을 위한 안전한 프로토콜 사용
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/neutron/neutron.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="keystone_authtoken" -v key="insecure" -v val="false" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: neutron keystone_authtoken insecure=false
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-09
+  clause: OSP-COM-09
+  title: Neutron API 서버의 TLS 활성화
+  requirement: Neutron API 서버의 TLS 활성화
+  description: 컴포넌트 간 도청방지를 위해 안전한 프로토콜 사용
+  check_command: f=/etc/neutron/neutron.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="DEFAULT" -v key="use_ssl" -v val="true" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: neutron [DEFAULT] use_ssl=true
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-SYS-01
+  clause: OSP-SYS-01
+  title: Identity 서비스 max_request_body_size 설정
+  requirement: Identity 서비스 max_request_body_size 설정
+  description: 최대 크기를 지정하지 않은 경우 DDoS 공격의 위험성이 있어 설정
+  check_command: f=/etc/keystone/keystone.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="oslo_middleware" -v key="max_request_body_size" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key{f=1} END{exit(f?0:1)}' "$f"
+  expected: keystone max_request_body_size 설정
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: true
+- id: OSP-ACC-02
+  clause: OSP-ACC-02
+  title: admin토큰 비활성화
+  requirement: admin토큰 비활성화
+  description: 범용적으로 알려진 계정 및 권한으로 인한 탈취가능성
+  check_command: f=/etc/keystone/keystone.conf; [ -e "$f" ] || exit 2; grep -Eq '^[[:space:]]*admin_token[[:space:]]*=' "$f" && exit 1 || exit 0
+  expected: keystone admin_token 비활성(미설정)
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OSP-ACC-03
+  clause: OSP-ACC-03
+  title: Dashboard의 CSRF_COOKIE_SECURE 설정
+  requirement: Dashboard의 CSRF_COOKIE_SECURE 설정
+  description: CSRF를 통한 서비스 장애 유발 가능성
+  check_command: f=/etc/openstack-dashboard/local_settings.py; [ -e "$f" ] || exit 2; grep -Eq '^[[:space:]]*CSRF_COOKIE_SECURE[[:space:]]*=[[:space:]]*True' "$f" && exit 0 || exit 1
+  expected: Horizon CSRF_COOKIE_SECURE=True
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
+- id: OSP-ACC-04
+  clause: OSP-ACC-04
+  title: Dashboard의 SESSION_COOKIE_SECURE 설정
+  requirement: Dashboard의 SESSION_COOKIE_SECURE 설정
+  description: 안전하지 않은 통신채널을 통한 토큰전송방지를 위함
+  check_command: f=/etc/openstack-dashboard/local_settings.py; [ -e "$f" ] || exit 2; grep -Eq '^[[:space:]]*SESSION_COOKIE_SECURE[[:space:]]*=[[:space:]]*True' "$f" && exit 0 || exit 1
+  expected: Horizon SESSION_COOKIE_SECURE=True
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
+- id: OSP-ACC-05
+  clause: OSP-ACC-05
+  title: Dashboard의 SESSION_COOKIE_HTTPONLY 설정
+  requirement: Dashboard의 SESSION_COOKIE_HTTPONLY 설정
+  description: 안전하지 않은 통신채널을 통한 토큰전송방지를 위함
+  check_command: f=/etc/openstack-dashboard/local_settings.py; [ -e "$f" ] || exit 2; grep -Eq '^[[:space:]]*SESSION_COOKIE_HTTPONLY[[:space:]]*=[[:space:]]*True' "$f" && exit 0 || exit 1
+  expected: Horizon SESSION_COOKIE_HTTPONLY=True
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
+- id: OSP-ACC-06
+  clause: OSP-ACC-06
+  title: Dashboard의 PASSWORD_VALIDATOR 설정
+  requirement: Dashboard의 PASSWORD_VALIDATOR 설정
+  description: 사용자 패스워드 복잡성을 검증하기 위해 정규 표현식을 허용해야 한다.
+  check_command: f=/etc/openstack-dashboard/local_settings.py; [ -e "$f" ] || exit 2; grep -Eq '^[[:space:]]*AUTH_PASSWORD_VALIDATORS[[:space:]]*=' "$f" && exit 0 || exit 1
+  expected: Horizon PASSWORD_VALIDATOR 설정
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
+- id: OSP-ACC-07
+  clause: OSP-ACC-07
+  title: Compute의 인증을 위한 keystone 사용
+  requirement: Compute의 인증을 위한 keystone 사용
+  description: 인증되지 않은 상태에서의 작업을 통한 자원낭비 및 권한탈취방지를 위함
+  check_command: f=/etc/nova/nova.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="DEFAULT" -v key="auth_strategy" -v val="keystone" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: nova auth_strategy=keystone
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OSP-ACC-08
+  clause: OSP-ACC-08
+  title: 블록 스토리지 서비스의 인증을 위한 keystone 사용
+  requirement: 블록 스토리지 서비스의 인증을 위한 keystone 사용
+  description: 인증되지 않은 상태에서의 작업을 통한 자원낭비 및 권한탈취방지를 위함
+  check_command: f=/etc/cinder/cinder.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="DEFAULT" -v key="auth_strategy" -v val="keystone" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: cinder auth_strategy=keystone
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OSP-SYS-02
+  clause: OSP-SYS-02
+  title: 블록 스토리지 서비스에서 요청 본문 최대 크기 설정
+  requirement: 블록 스토리지 서비스에서 요청 본문 최대 크기 설정
+  description: 최대 크기를 지정하지 않은 경우 DDoS 공격의 위험성이 있어 설정
+  check_command: f=/etc/cinder/cinder.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="oslo_middleware" -v key="max_request_body_size" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key{f=1} END{exit(f?0:1)}' "$f"
+  expected: cinder max_request_body_size 설정
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 시스템 기반
+  enforce: full
+  configurable: true
+- id: OSP-ACC-09
+  clause: OSP-ACC-09
+  title: 이미지 스토리지 서비스 인증을 위한 keystone 설정
+  requirement: 이미지 스토리지 서비스 인증을 위한 keystone 설정
+  description: 인증되지 않은 상태에서의 작업을 통한 자원낭비 및 권한탈취방지를 위함
+  check_command: f=/etc/glance/glance-api.conf; [ -e "$f" ] || exit 2; awk -F= -v sec="paste_deploy" -v key="flavor" -v val="keystone" 'function t(x){gsub(/[ \t]/,"",x);return tolower(x)} /^\[/{cs=t($0)} cs=="["sec"]" && t($1)==key && t($2)==val{f=1} END{exit(f?0:1)}' "$f"
+  expected: glance [paste_deploy] flavor=keystone
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OSP-ACC-10
+  clause: OSP-ACC-10
+  title: 블록 스토리지 볼륨 암호화
+  requirement: 블록 스토리지 볼륨 암호화
+  description: 볼륨 단위 encryption 설정 필요 (LUKS/CEPH encryption 등)
+  check_command: 'printf ''%s\n'' ''수동확인: openstack volume type list --long  (암호화 볼륨 타입/Barbican 적용 확인)''; exit 2'
+  expected: 블록스토리지 볼륨 암호화 적용
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: OSP-COM-10
+  clause: OSP-COM-10
+  title: API 인증서 사용
+  requirement: API 인증서 사용
+  description: 인증 기반 메시지 사용
+  check_command: 'printf ''%s\n'' ''수동확인: openstack endpoint list -f value -c URL  (공개 endpoint HTTPS/인증서 사용 확인)''; exit 2'
+  expected: API endpoint 인증서(HTTPS) 사용
+  severity: 중
+  source: KISA
+  reference: p. 613
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: OSP-COM-11
+  clause: OSP-COM-11
+  title: API 서버 TLS 활성화
+  requirement: API 서버 TLS 활성화
+  description: API 서버 TLS/SSL 사용
+  check_command: 'printf ''%s\n'' ''수동확인: openstack endpoint list -f value -c URL  (API 서버 TLS 활성화 확인)''; exit 2'
+  expected: API 서버 TLS 활성화
+  severity: 중
+  source: KISA
+  reference: p. 614
+  remediation: security-policy-2026.yml --tags openstack (role keystone/nova/cinder/glance/neutron/horizon-security)
+  script_path: roles/keystone/
+  auto_fixable: true
+  domain: OSP
+  check_via: cli
+  sub_area: null
+  category: 통신·방화벽·TLS
+  enforce: gate
+  configurable: true
+- id: DB-ACC-01
+  clause: DB-ACC-01
+  title: 불필요한 계정 제거
+  requirement: 불필요한 계정 제거
+  description: DB 데이터/로그 파일을 OS 루트/시스템 파티션와 분리된 전용 디스크/파티션에 두어, OS 문제나 용량 이슈가 DB에 직접 영향을 주지 않도록 구성
+  check_command: out=$(mysql -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE User='' OR User IN('test','guest')" 2>/dev/null) || exit 2; [ "$out" = 0 ] && exit 0 || exit 1
+  expected: 익명/test/guest 등 불필요 계정 없음
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 계정 관리'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: DB-ACC-02
+  clause: DB-ACC-02
+  title: 취약한 패스워드 사용 제한
+  requirement: 취약한 패스워드 사용 제한
+  description: DB 프로세스를 root가 아닌 전용 OS 계정(mysql 등)으로 실행하고, 이 계정에 불필요한 권한/쉘 접근이 부여되지 않았는지 점검
+  check_command: out=$(mysql -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE authentication_string='' AND plugin IN('','mysql_native_password')" 2>/dev/null) || exit 2; [ "$out" = 0 ] && exit 0 || exit 1
+  expected: 빈 패스워드 계정 없음
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 계정 관리'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: DB-ACC-03
+  clause: DB-ACC-03
+  title: 타 사용자에 권한 부여 옵션 제한
+  requirement: 타 사용자에 권한 부여 옵션 제한
+  description: datadir, 설정 파일(my.cnf, mariadb.cnf), 에러 로그, 바이너리 로그, 슬로우 로그, 감사 로그 등에 대해 소유자와 권한이 최소 권한으로 설정되어 있는지 확인
+  check_command: out=$(mysql -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE Grant_priv='Y' AND User NOT IN('root','mysql','mariadb.sys','debian-sys-maint')" 2>/dev/null) || exit 2; [ "$out" = 0 ] && exit 0 || exit 1
+  expected: 일반계정 GRANT OPTION 권한 없음
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 계정 관리'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: DB-FILE-01
+  clause: DB-FILE-01
+  title: DB 사용자 계정 정보 테이블 접근 권한
+  requirement: DB 사용자 계정 정보 테이블 접근 권한
+  description: test DB, 예제 스키마, anonymous 계정, 기본 계정 등 운영에 필요 없는 DB/계정이 존재하지 않는지 점검
+  check_command: out=$(mysql -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE Select_priv='Y' AND User NOT IN('root','mysql','mariadb.sys','debian-sys-maint')" 2>/dev/null) || exit 2; [ "$out" = 0 ] && exit 0 || exit 1
+  expected: 일반계정 mysql.user 접근(전역 SELECT) 권한 없음
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 계정 관리'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DB-ACC-04
+  clause: DB-ACC-04
+  title: root 권한으로 서버 구동 제한
+  requirement: root 권한으로 서버 구동 제한
+  description: DB 사용자 비밀번호 길이·복잡도·만료 주기·재사용 제한 등 정책이 정의되어 있고, password_lifetime·복잡도 관련 파라미터가 적절히 설정되어 있는지 점검
+  check_command: u=$(ps -o user= -C mysqld -C mariadbd 2>/dev/null | sort -u); [ -n "$u" ] || exit 2; printf '%s\n' "$u" | grep -qx root && exit 1 || exit 0
+  expected: DB 프로세스 root 미구동(mysql 계정)
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 보안 설정'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: DB-FILE-02
+  clause: DB-FILE-02
+  title: 환경설정 파일 접근 권한
+  requirement: 환경설정 파일 접근 권한
+  description: 일정 기간 이상 로그인 이력이 없는 계정을 자동 잠그거나 관리자 검토 후 비활성화하는 절차가 있는지 확인
+  check_command: f=""; for c in /etc/mysql/mariadb.conf.d/50-server.cnf /etc/my.cnf /etc/mysql/my.cnf /etc/mysql/mysql.conf.d/mysqld.cnf; do [ -e "$c" ] && f="$c" && break; done; [ -n "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 037)) -eq 0 ] && exit 0 || exit 1
+  expected: DB 환경설정 파일 접근권한 640 이하
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 보안 설정'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DB-ACC-05
+  clause: DB-ACC-05
+  title: 안전한 패스워드 암호화 알고리즘 사용
+  requirement: 안전한 패스워드 암호화 알고리즘 사용
+  description: DB 서버가 특정 내부 IP/인터페이스에만 바인딩되어 있는지, 방화벽/보안그룹으로 허용된 애플리케이션/관리 IP만 접속 가능한지 점검
+  check_command: out=$(mysql -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE plugin='mysql_old_password' OR (plugin IN('','mysql_native_password') AND LENGTH(authentication_string)=16)" 2>/dev/null) || exit 2; [ "$out" = 0 ] && exit 0 || exit 1
+  expected: 구식(취약) 패스워드 해시 미사용
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 보안 설정'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: DB-LOG-01
+  clause: DB-LOG-01
+  title: 로그 활성화
+  requirement: 로그 활성화
+  description: DB–클라이언트 간 통신에 TLS를 적용하고, 허용 TLS 버전, 클라이언트 인증서 사용, 허용 암호 스위트가 보안 기준을 만족하는지 확인
+  check_command: out=$(mysql -N -B -e "SELECT @@slow_query_log" 2>/dev/null) || exit 2; [ "$out" = 1 ] && exit 0 || exit 1
+  expected: DB 로그(slow_query_log) 활성화
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 패치 및 로그 관리'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 로깅·감사
+  enforce: full
+  configurable: true
+- id: DB-PAT-01
+  clause: DB-PAT-01
+  title: 최신 보안 패치 적용
+  requirement: 최신 보안 패치 적용
+  description: 에러 로그, 일반 로그, 슬로우 쿼리 로그, 감사 로그 활성화 여부 및 로그가 별도 파티션이나 안전한 스토리지에 저장·보관되는지 점검
+  check_command: apt list --upgradable 2>/dev/null | grep -Eq 'mariadb-server|mysql-server' && exit 1 || exit 0
+  expected: MariaDB/MySQL 최신 보안 패치 적용
+  severity: 중
+  source: KISA + CIS MariaDB
+  reference: 'KISA: 패치 및 로그 관리'
+  remediation: security-policy-2026.yml --tags db (role db-security)
+  script_path: roles/db-security/
+  auto_fixable: true
+  domain: DB
+  check_via: cli
+  sub_area: null
+  category: 패치 관리
+  enforce: gate
+  configurable: true
+- id: DKR-PAT-01
+  clause: DKR-PAT-01
+  title: 도커 최신 보안 패치 적용
+  requirement: 도커 최신 보안 패치 적용
+  description: 도커 최신 보안 패치 적용하여 알려진 취약점 악용 가능성 제거함
+  check_command: apt list --upgradable 2>/dev/null | grep -Eq '^docker-ce|^docker\.io|^containerd' && exit 1 || exit 0
+  expected: Docker 최신 보안 패치 적용
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(호스트/계정 관리) / CIS Docker: 1 Host Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 패치 관리
+  enforce: gate
+  configurable: true
+- id: DKR-ACC-01
+  clause: DKR-ACC-01
+  title: 도커 그룹에 불필요한 사용자 제거
+  requirement: 도커 그룹에 불필요한 사용자 제거
+  description: 도커 그룹에서 불필요 사용자 제거해 docker.sock 통한 루트급 권한 오용 방지함
+  check_command: 'm=$(getent group docker 2>/dev/null | awk -F: ''{print $4}''); [ -z "$m" ] && exit 0 || exit 1'
+  expected: docker 그룹에 불필요 사용자 없음
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(호스트/계정 관리) / CIS Docker: 1 Host Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: DKR-ACC-02
+  clause: DKR-ACC-02
+  title: Host의 user namespaces 공유 제한
+  requirement: Host의 user namespaces 공유 제한
+  description: Host user namespaces 공유 제한해 컨테이너가 호스트 UID/GID 맵핑 악용하는 것 차단함
+  check_command: command -v docker >/dev/null 2>&1 || exit 2; ids=$(docker ps -q 2>/dev/null) || exit 2; [ -z "$ids" ] && exit 0; bad=0; for c in $ids; do [ "$(docker inspect -f '{{.HostConfig.UsernsMode}}' "$c" 2>/dev/null)" = host ] && bad=1; done; [ "$bad" = 0 ] && exit 0 || exit 1
+  expected: 컨테이너 host user namespace 미공유
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 실행 보안(권한·네임스페이스·네트워크) / CIS Docker: 5 Container Runtime (권한·네임스페이스·네트워크 설정)'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: DKR-LOG-01
+  clause: DKR-LOG-01
+  title: Docker daemon audit 설정
+  requirement: Docker daemon audit 설정
+  description: Docker daemon audit 설정하여 데몬 설정 변경·이미지 실행·소켓 접근 등 모든 행위 추적 가능하게 함
+  check_command: '[ -d /etc/audit ] || exit 2; grep -rqs -e ''/usr/bin/docker'' -e ''-k docker'' /etc/audit/rules.d /etc/audit/audit.rules 2>/dev/null && exit 0 || exit 1'
+  expected: auditd Docker 감사규칙 설정
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(호스트/계정 관리) / CIS Docker: 1 Host Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 로깅·감사
+  enforce: gate
+  configurable: true
+- id: DKR-ACC-03
+  clause: DKR-ACC-03
+  title: 추가 권한 획득으로부터 컨테이너 제한
+  requirement: 추가 권한 획득으로부터 컨테이너 제한
+  description: 컨테이너의 추가 권한 획득(capabilities) 제한해 루트권한 상승 공격 차단함
+  check_command: command -v docker >/dev/null 2>&1 || exit 2; ids=$(docker ps -q 2>/dev/null) || exit 2; [ -z "$ids" ] && exit 0; bad=0; for c in $ids; do docker inspect -f '{{.HostConfig.SecurityOpt}}' "$c" 2>/dev/null | grep -q no-new-privileges || bad=1; done; [ "$bad" = 0 ] && exit 0 || exit 1
+  expected: 컨테이너 no-new-privileges 적용
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: DKR-FILE-01
+  clause: DKR-FILE-01
+  title: docker.service 소유권 설정
+  requirement: docker.service 소유권 설정
+  description: docker.service 소유권을 root로 고정하여 서비스 조작 방지함
+  check_command: f=""; for c in /lib/systemd/system/docker.service /usr/lib/systemd/system/docker.service /etc/systemd/system/docker.service; do [ -e "$c" ] && f="$c" && break; done; [ -n "$f" ] || exit 2; [ "$(stat -c '%U:%G' "$f")" = root:root ] && exit 0 || exit 1
+  expected: docker.service 소유자 root:root
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-02
+  clause: DKR-FILE-02
+  title: docker.service 파일 접근 권한 설정
+  requirement: docker.service 파일 접근 권한 설정
+  description: docker.service 파일 권한 제한해 비인가 수정 차단함
+  check_command: f=""; for c in /lib/systemd/system/docker.service /usr/lib/systemd/system/docker.service /etc/systemd/system/docker.service; do [ -e "$c" ] && f="$c" && break; done; [ -n "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 022)) -eq 0 ] && exit 0 || exit 1
+  expected: docker.service 접근권한 644 이하
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-03
+  clause: DKR-FILE-03
+  title: docker.socket 소유권 설정
+  requirement: docker.socket 소유권 설정
+  description: docker.socket 소유권 root로 설정해 제3자의 도커 API 접근 차단함
+  check_command: f=""; for c in /lib/systemd/system/docker.socket /usr/lib/systemd/system/docker.socket /etc/systemd/system/docker.socket; do [ -e "$c" ] && f="$c" && break; done; [ -n "$f" ] || exit 2; [ "$(stat -c '%U:%G' "$f")" = root:root ] && exit 0 || exit 1
+  expected: docker.socket 소유자 root:root
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-04
+  clause: DKR-FILE-04
+  title: docker.socket 파일 접근 권한 설정
+  requirement: docker.socket 파일 접근 권한 설정
+  description: docker.socket 파일 권한 최소화하여 도커 데몬 제어 우회 방지함
+  check_command: f=""; for c in /lib/systemd/system/docker.socket /usr/lib/systemd/system/docker.socket /etc/systemd/system/docker.socket; do [ -e "$c" ] && f="$c" && break; done; [ -n "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 022)) -eq 0 ] && exit 0 || exit 1
+  expected: docker.socket 접근권한 644 이하
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-05
+  clause: DKR-FILE-05
+  title: /etc/docker 소유권 설정
+  requirement: /etc/docker 소유권 설정
+  description: /etc/docker 소유권 root로 설정하여 설정파일 변조 막음
+  check_command: f=/etc/docker; [ -d "$f" ] || exit 2; [ "$(stat -c '%U:%G' "$f")" = root:root ] && exit 0 || exit 1
+  expected: /etc/docker 소유자 root:root
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-06
+  clause: DKR-FILE-06
+  title: /etc/docker 파일 접근 권한 설정
+  requirement: /etc/docker 파일 접근 권한 설정
+  description: /etc/docker 디렉터리 접근 권한 제한해 설정파일 노출 방지함
+  check_command: f=/etc/docker; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 022)) -eq 0 ] && exit 0 || exit 1
+  expected: /etc/docker 접근권한 755 이하
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-07
+  clause: DKR-FILE-07
+  title: /var/run/docker.sock 소유권 설정
+  requirement: /var/run/docker.sock 소유권 설정
+  description: /var/run/docker.sock 소유권 root:docker로 제한해 권한 있는 사용자만 접근 가능하게 함
+  check_command: f=/var/run/docker.sock; [ -e "$f" ] || exit 2; [ "$(stat -c '%U:%G' "$f")" = root:docker ] && exit 0 || exit 1
+  expected: docker.sock 소유자 root:docker
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-08
+  clause: DKR-FILE-08
+  title: /var/run/docker.sock 파일 접근 권한 설정
+  requirement: /var/run/docker.sock 파일 접근 권한 설정
+  description: /var/run/docker.sock 권한 최소화하여 무단 컨테이너 생성·중지·호스트명령 실행 차단함
+  check_command: f=/var/run/docker.sock; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 007)) -eq 0 ] && exit 0 || exit 1
+  expected: docker.sock 접근권한 660(other 접근 없음)
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-09
+  clause: DKR-FILE-09
+  title: daemon.json 소유권 설정
+  requirement: daemon.json 소유권 설정
+  description: daemon.json 소유권 root로 설정해 도커 데몬 설정 변조 방지함
+  check_command: f=/etc/docker/daemon.json; [ -e "$f" ] || exit 2; [ "$(stat -c '%U:%G' "$f")" = root:root ] && exit 0 || exit 1
+  expected: daemon.json 소유자 root:root
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 보안(Docker 데몬·관리 인터페이스) / CIS Docker: 2 Docker Daemon Configuration'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-FILE-10
+  clause: DKR-FILE-10
+  title: daemon.json 파일 접근 권한 설정
+  requirement: daemon.json 파일 접근 권한 설정
+  description: daemon.json 파일 권한 제한해 로깅·네트워크·신뢰설정 악용 차단함
+  check_command: f=/etc/docker/daemon.json; [ -e "$f" ] || exit 2; m=$(stat -c '%a' "$f"); [ $((0$m & 022)) -eq 0 ] && exit 0 || exit 1
+  expected: daemon.json 접근권한 644 이하
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 설정 파일 및 로그 보호 / CIS Docker: 1.1 Docker files and directories (설정·유닛 파일 권한)'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: full
+  configurable: true
+- id: DKR-ACC-04
+  clause: DKR-ACC-04
+  title: 도커를 위한 컨텐츠 신뢰성 활성화
+  requirement: 도커를 위한 컨텐츠 신뢰성 활성화
+  description: 도커 콘텐츠 신뢰성(DCT) 활성화하여 서명된 이미지만 사용하게 하고 악성 이미지 유입 차단함
+  check_command: grep -rqs 'DOCKER_CONTENT_TRUST=1' /etc/profile.d/ /etc/environment 2>/dev/null && exit 0 || exit 1
+  expected: Docker Content Trust 활성화
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 이미지·레지스트리 관리 / CIS Docker: 4 Container Images and Build File'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: DKR-SVC-01
+  clause: DKR-SVC-01
+  title: 컨테이너 SELinux 보안 옵션 설정
+  requirement: 컨테이너 SELinux 보안 옵션 설정
+  description: 컨테이너에 SELinux 보안 옵션 적용해 프로세스 격리 강화함
+  check_command: command -v docker >/dev/null 2>&1 || exit 2; o=$(docker info --format '{{.SecurityOptions}}' 2>/dev/null) || exit 2; printf '%s' "$o" | grep -Eq 'selinux|apparmor' && exit 0 || exit 1
+  expected: 컨테이너 MAC(SELinux/AppArmor) 보안옵션 적용
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 실행 보안(권한·네임스페이스·네트워크) / CIS Docker: 5 Container Runtime (권한·네임스페이스·네트워크 설정)'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 서비스·세션
+  enforce: full
+  configurable: true
+- id: DKR-ACC-05
+  clause: DKR-ACC-05
+  title: 컨테이너에 PREVILEGED 포트 매핑 금지
+  requirement: 컨테이너에 PREVILEGED 포트 매핑 금지
+  description: 컨테이너에 privileged 포트 매핑 제한하여 민감 포트(0–1023) 노출 위험 감소함
+  check_command: command -v docker >/dev/null 2>&1 || exit 2; o=$(docker ps -a --format '{{.Ports}}' 2>/dev/null) || exit 2; printf '%s' "$o" | grep -Eq ':(102[0-3]|10[01][0-9]|[1-9][0-9]{0,2})->' && exit 1 || exit 0
+  expected: 특권 포트(1024 미만) 매핑 없음
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 실행 보안(권한·네임스페이스·네트워크) / CIS Docker: 5 Container Runtime (권한·네임스페이스·네트워크 설정)'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: DKR-ACC-06
+  clause: DKR-ACC-06
+  title: PIDs cgroup 제한
+  requirement: PIDs cgroup 제한
+  description: PIDs cgroup 제한하여 컨테이너가 과도한 프로세스 생성으로 DoS 유발하는 것 방지함
+  check_command: command -v docker >/dev/null 2>&1 || exit 2; ids=$(docker ps -q 2>/dev/null) || exit 2; [ -z "$ids" ] && exit 0; bad=0; for c in $ids; do p=$(docker inspect -f '{{.HostConfig.PidsLimit}}' "$c" 2>/dev/null); case "$p" in ''|0|-1|"<nil>") bad=1;; esac; done; [ "$bad" = 0 ] && exit 0 || exit 1
+  expected: 컨테이너 PIDs cgroup 제한 설정
+  severity: 중
+  source: KISA + CIS Docker
+  reference: 'KISA: 컨테이너 실행 보안(권한·네임스페이스·네트워크) / CIS Docker: 5 Container Runtime (권한·네임스페이스·네트워크 설정)'
+  remediation: security-policy-2026.yml --tags docker (role docker-security)
+  script_path: roles/docker-security/
+  auto_fixable: true
+  domain: DKR
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: true
+- id: K8S-FILE-01
+  clause: K8S-FILE-01
+  title: Control Plane 구성 파일 소유권·권한 관리
+  requirement: Control Plane 구성 파일 소유권·권한 관리
+  description: 'kube-apiserver, controller-manager, scheduler, etcd 등의 manifest/설정 파일과 PKI 디렉터리를 root(또는 전용 계정) 소유 및 최소 권한(예: 600/644)으로 설정해 위·변조를 방지했는지 점검'
+  check_command: d=/etc/kubernetes/manifests; [ -d "$d" ] || exit 2; bad=0; for f in "$d"/*.yaml /etc/kubernetes/admin.conf /etc/kubernetes/scheduler.conf /etc/kubernetes/controller-manager.conf; do [ -e "$f" ] || continue; [ "$(stat -c '%U:%G' "$f")" = root:root ] || bad=1; m=$(stat -c '%a' "$f"); [ $((0$m & 022)) -eq 0 ] || bad=1; done; for k in $(find /etc/kubernetes/pki -name '*.key' 2>/dev/null); do m=$(stat -c '%a' "$k"); [ $((0$m & 077)) -eq 0 ] || bad=1; done; [ "$bad" = 0 ] && exit 0 || exit 1
+  expected: Control Plane 구성파일 root:root/644, key 600
+  severity: 중
+  source: KISA + CIS Kubernetes
+  reference: 'KISA: Kubernetes 보안(제어 plane 설정 파일·인증서 보호) / CIS Kubernetes: 1 Control Plane Components (구성 파일·PKI 권한)'
+  remediation: security-policy-2026.yml --tags k8s (role k8s-security)
+  script_path: roles/k8s-security/
+  auto_fixable: true
+  domain: K8S
+  check_via: cli
+  sub_area: null
+  category: 파일·권한
+  enforce: gate
+  configurable: true
+- id: K8S-LOG-01
+  clause: K8S-LOG-01
+  title: API 서버 인증·인가 및 감사 로깅 설정
+  requirement: API 서버 인증·인가 및 감사 로깅 설정
+  description: --anonymous-auth=false, RBAC 기반 authorization, 불필요 토큰·플러그인 비활성화, audit-log 옵션 설정 등으로 API 접근을 통제하고 주요 보안 이벤트를 로깅하는지 점검
+  check_command: f=/etc/kubernetes/manifests/kube-apiserver.yaml; [ -e "$f" ] || exit 2; grep -q -- '--anonymous-auth=false' "$f" && grep -Eq -- '--authorization-mode=[^ ]*RBAC' "$f" && grep -q -- '--audit-log-path' "$f" && exit 0 || exit 1
+  expected: API 서버 anonymous-auth=false, RBAC, audit 로그
+  severity: 중
+  source: KISA + CIS Kubernetes
+  reference: 'KISA: Kubernetes API 서버 접근통제·로그 / CIS Kubernetes: 1.2 API Server & 3.2 Logging/Auditing'
+  remediation: security-policy-2026.yml --tags k8s (role k8s-security)
+  script_path: roles/k8s-security/
+  auto_fixable: true
+  domain: K8S
+  check_via: cli
+  sub_area: null
+  category: 로깅·감사
+  enforce: gate
+  configurable: true
+- id: K8S-KEY-01
+  clause: K8S-KEY-01
+  title: etcd 저장 데이터 암호화 및 SSL/TLS 적용
+  requirement: etcd 저장 데이터 암호화 및 SSL/TLS 적용
+  description: kube-apiserver encryption-provider-config로 etcd에 저장되는 민감 데이터를 암호화하고, etcd 클라이언트·피어 통신에 TLS·인증서를 사용해 접근을 통제하는지 점검
+  check_command: e=/etc/kubernetes/manifests/etcd.yaml; a=/etc/kubernetes/manifests/kube-apiserver.yaml; [ -e "$e" ] || exit 2; grep -q -- '--client-cert-auth=true' "$e" && grep -q -- '--peer-client-cert-auth=true' "$e" && grep -q -- '--encryption-provider-config' "$a" 2>/dev/null && exit 0 || exit 1
+  expected: etcd client-cert-auth 및 저장데이터 암호화 적용
+  severity: 중
+  source: KISA + CIS Kubernetes
+  reference: 'KISA: etcd 데이터 보호(암호화·통신 보호) / CIS Kubernetes: 2 etcd (데이터·통신 보호)'
+  remediation: security-policy-2026.yml --tags k8s (role k8s-security)
+  script_path: roles/k8s-security/
+  auto_fixable: true
+  domain: K8S
+  check_via: cli
+  sub_area: null
+  category: 키·시크릿
+  enforce: gate
+  configurable: true
+- id: K8S-ACC-01
+  clause: K8S-ACC-01
+  title: kubelet 인증·권한 및 설정 파일 보안
+  requirement: kubelet 인증·권한 및 설정 파일 보안
+  description: kubelet 설정 파일·kubeconfig에 최소 권한을 적용하고, --anonymous-auth=false·적절한 authorization-mode 설정, TLS 인증서·CA·자동 회전 설정으로 워커 노드 인증·암호화를 보장하는지 점검
+  check_command: 'f=/var/lib/kubelet/config.yaml; [ -e "$f" ] || exit 2; grep -q ''mode: Webhook'' "$f" && ! grep -A1 ''anonymous:'' "$f" | grep -q ''enabled: true'' && exit 0 || exit 1'
+  expected: kubelet authorization=Webhook, anonymous 비활성
+  severity: 중
+  source: KISA + CIS Kubernetes
+  reference: 'KISA: Kubernetes 노드·kubelet 보안 / CIS Kubernetes: 4 Worker Nodes (kubelet 설정·인증·암호화)'
+  remediation: security-policy-2026.yml --tags k8s (role k8s-security)
+  script_path: roles/k8s-security/
+  auto_fixable: true
+  domain: K8S
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: K8S-ACC-02
+  clause: K8S-ACC-02
+  title: RBAC·Pod 보안·NetworkPolicy·시크릿 관리
+  requirement: RBAC·Pod 보안·NetworkPolicy·시크릿 관리
+  description: 최소 권한 RBAC 설계(cluster-admin 최소 사용, 와일드카드 권한 지양), PodSecurity/PSA 등으로 privileged·root·HostPath 제한, 모든 네임스페이스에 NetworkPolicy 적용, 시크릿은 안전한 저장소·권한체계로 관리하는지 점검
+  check_command: f=/etc/kubernetes/manifests/kube-apiserver.yaml; [ -e "$f" ] || exit 2; grep -Eq -- '--authorization-mode=[^ ]*RBAC' "$f" && exit 0 || exit 1
+  expected: API 서버 RBAC 인가모드 활성(정책 기반)
+  severity: 중
+  source: KISA + CIS Kubernetes
+  reference: 'KISA: Kubernetes 접근통제·네트워크·시크릿 관리 / CIS Kubernetes: 5 Policies (RBAC, Pod Security, Network Policies, Secrets)'
+  remediation: security-policy-2026.yml --tags k8s (role k8s-security)
+  script_path: roles/k8s-security/
+  auto_fixable: true
+  domain: K8S
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: true
+- id: STG-ACC-01
+  clause: STG-ACC-01
+  title: root 계정 원격 접속 제한
+  requirement: root 계정 원격 접속 제한
+  description: 스토리지 장비에 root 원격 로그인 금지
+  check_command: grep -rqiE '^[[:space:]]*PermitRootLogin[[:space:]]+no' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/ 2>/dev/null && exit 0 || exit 1
+  expected: SSH PermitRootLogin no
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags storage (role storage-security-baseline)
+  script_path: roles/storage-security-baseline/
+  auto_fixable: true
+  domain: STG
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
+- id: STG-ACC-02
+  clause: STG-ACC-02
+  title: 패스워드 복잡도 설정
+  requirement: 패스워드 복잡도 설정
+  description: 스토리지 장비 관리 계정에 복잡한 패스워드 강제
+  check_command: v=$(grep -rhE '^[[:space:]]*minlen[[:space:]]*=' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/ 2>/dev/null | grep -oE '[0-9]+' | tail -1); [ -n "$v" ] && [ "$v" -ge 8 ] && exit 0 || exit 1
+  expected: 패스워드 최소길이(minlen) 8 이상
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags storage (role storage-security-baseline)
+  script_path: roles/storage-security-baseline/
+  auto_fixable: true
+  domain: STG
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
+- id: STG-ACC-03
+  clause: STG-ACC-03
+  title: 계정 잠금 임계값 설정
+  requirement: 계정 잠금 임계값 설정
+  description: 비밀번호 실패 횟수 초과 시 계정 자동 잠금
+  check_command: v=$(grep -rhE '^[[:space:]]*deny[[:space:]]*=' /etc/security/faillock.conf 2>/dev/null | grep -oE '[0-9]+' | tail -1); [ -n "$v" ] && [ "$v" -ge 1 ] && [ "$v" -le 10 ] && exit 0 || exit 1
+  expected: 계정 잠금 임계값(faillock deny) 1~10
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags storage (role storage-security-baseline)
+  script_path: roles/storage-security-baseline/
+  auto_fixable: true
+  domain: STG
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
+- id: STG-ACC-04
+  clause: STG-ACC-04
+  title: 패스워드 최대 사용 기간 설정
+  requirement: 패스워드 최대 사용 기간 설정
+  description: 스토리지 계정 패스워드 최대 사용일 제한
+  check_command: v=$(grep -E '^[[:space:]]*PASS_MAX_DAYS' /etc/login.defs 2>/dev/null | awk '{print $2}' | tail -1); [ -n "$v" ] && [ "$v" -le 90 ] && exit 0 || exit 1
+  expected: 패스워드 최대 사용기간 90일 이하
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags storage (role storage-security-baseline)
+  script_path: roles/storage-security-baseline/
+  auto_fixable: true
+  domain: STG
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: gate
+  configurable: false
+- id: STG-ACC-05
+  clause: STG-ACC-05
+  title: 불필요한 계정
+  requirement: 불필요한 계정
+  description: 사용되지 않는 계정 삭제 또는 비활성화
+  check_command: 'printf ''%s\n'' ''수동확인: awk -F: ''$3>=1000 && $7!~/nologin|false/ {print $1}'' /etc/passwd  (로그인 가능 불필요 계정 검토)''; exit 2'
+  expected: 불필요한(미사용) 로그인 계정 없음
+  severity: 중
+  source: KISA
+  reference: ''
+  remediation: security-policy-2026.yml --tags storage (role storage-security-baseline)
+  script_path: roles/storage-security-baseline/
+  auto_fixable: true
+  domain: STG
+  check_via: cli
+  sub_area: null
+  category: 계정·인증
+  enforce: full
+  configurable: false
