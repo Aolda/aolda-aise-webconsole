@@ -1,0 +1,9 @@
+# AISE OS Security Console - 백엔드 의존성
+# Control Node(Azure VM Ubuntu)에서: pip install -r requirements.txt
+starlette>=0.37
+uvicorn[standard]>=0.30
+pyyaml>=6.0
+cryptography>=41
+# 보고서/모니터링 PDF 서버 렌더 (디자인 그대로 PDF 저장)
+weasyprint>=60
+# ansible 는 시스템 패키지로 설치: sudo apt install -y ansible sshpass
