@@ -267,6 +267,23 @@
 
 ![계정 패널](images/account_panel.png)
 
+### 11.1 Control Node 주소 표기
+
+계정 패널의 **Control Node**는 콘솔이 실행 중인 컨트롤 노드를 알려주는 표기값입니다. **자동 감지되지 않으며**, 환경변수 `AISE_CONTROL_HOST` 로 지정한 값을 그대로 보여줍니다.
+
+- **미설정**(기본): `-` 로 표시됩니다.
+- **설정 시**: `docker-compose.yml` 의 `environment:` 에 `AISE_CONTROL_HOST=<주소>`(선택적으로 `AISE_CONTROL_USER=<계정>`)를 넣고 다시 기동하면 그 주소가 표시됩니다.
+
+![Control Node 표기: 미설정(-) vs 설정](images/control_node.png)
+
+```yaml
+    environment:
+      - AISE_CONTROL_HOST=10.20.30.40   # ← 이 컨트롤 노드 주소
+      - AISE_CONTROL_USER=aolda-ops     # (선택) 계정 표기
+```
+
+> 다른 컨트롤 노드로 옮겨도 이 값을 지정해야 화면에 반영됩니다(자동으로 바뀌지 않음).
+
 ---
 
 ## 12. 자주 묻는 질문 (FAQ)

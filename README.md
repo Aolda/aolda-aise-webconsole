@@ -94,7 +94,7 @@ cd backend && AISE_MODE=real python3 -m uvicorn app.main:app --host 0.0.0.0 --po
 | `AISE_ADMIN_PW` | aolda-admin | 최초 관리자 패스워드 — **배포 시 반드시 변경** |
 | `AISE_SAC_REPO` | Aolda/aolda-aise-sac | 조치 role 레포 URL |
 | `AISE_SAC_BRANCH` | main | 레포 브랜치 |
-| `AISE_CONTROL_HOST` / `AISE_CONTROL_USER` | (빈값) | 컨트롤 노드 표기(계정 화면) |
+| `AISE_CONTROL_HOST` / `AISE_CONTROL_USER` | (빈값) | 계정 화면의 Control Node 주소·계정. **자동 감지되지 않으므로 `AISE_CONTROL_HOST=<새 주소>`를 반드시 지정해야 해당 주소가 컨트롤 노드로 표시된다(미설정 시 `-`).** |
 | `AISE_POLICY_VERSION` | 2026 | 기본 활성 정책 버전 |
 
 ---
